@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Play politikası (CLAUDE.md): uygulama çevrimdışı. Bir paket INTERNET iznini birleştirmeye çalışırsa
+         yalnız release derlemesinden çıkarılır. Debug/profile'da INTERNET kalır (hot reload için gerekli). -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>
