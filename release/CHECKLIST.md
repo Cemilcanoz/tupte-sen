@@ -7,7 +7,7 @@
 - [ ] Ad: Tüpte Sen · Dil: Türkçe · Oyun · Ücretsiz · beyanlar ✓
 
 ## Uygulama içeriği (Policy › App content)
-- [ ] Gizlilik politikası URL'si: https://cemilcanoz.github.io/tupte-sen/
+- [ ] Gizlilik politikası URL'si: https://cemilcanoz.github.io/tupte-sen/ (geliştirici adı + e-posta doldurulmuş olmalı)
 - [ ] Reklamlar: **Hayır**
 - [ ] Uygulama erişimi: tüm işlevler kısıtlama olmadan erişilebilir
 - [ ] İçerik derecelendirmesi (IARC): şiddet/kumar/kullanıcı etkileşimi yok → muhtemelen 3+ / PEGI 3
@@ -20,11 +20,13 @@
 - [ ] Kategori: Oyun › Bulmaca · etiketler · iletişim e-postası (ortak ekip e-postası önerilir)
 
 ## Sürüm
+- [ ] `applicationId` = `io.github.cemilcanoz.tupte_sen`, `android:label="Tüpte Sen"`, launcher ikonu bizim ikon
 - [ ] `targetSdk` = Play'in güncel zorunluluğu (`android/app/build.gradle(.kts)`)
 - [ ] `versionCode` her yüklemede +1 (`pubspec.yaml` version: 1.0.0+N)
 - [ ] Upload key: `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
 - [ ] `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
-- [ ] Manifest kontrol: `INTERNET`, `READ_MEDIA_*`, `CAMERA` **yok** (`aapt dump permissions` ya da Play'in izin raporu)
+- [ ] Manifest kontrol: release AAB'de `INTERNET`, `READ_MEDIA_*`, `CAMERA` **yok** (App Bundle Explorer › izinler). Debug'da INTERNET olması normal.
+- [ ] App Bundle Explorer'da 16 KB bellek sayfası uyarısı yok
 
 ## Kapalı test
 - [ ] Test › Kapalı test › kanal oluştur → AAB yükle

@@ -1,4 +1,5 @@
-// Sahibi: AÇIK GÖREV (motor) — Issue #1. Tüpleri çizer, dokunmayla seç-bırak, geri al, kazanınca LevelProgress'e bildirir.
+// Sahibi: AÇIK GÖREV (motor) — Issue #2. Tüpleri çizer, dokunmayla seç-bırak, geri al.
+// SÖZLEŞME: kazanınca Navigator.pop(context, true) döner. lib/levels/ import ETME — ilerlemeyi LevelSelectScreen kaydeder.
 import 'package:flutter/material.dart';
 import '../core/ball_skin.dart';
 import '../core/models.dart';

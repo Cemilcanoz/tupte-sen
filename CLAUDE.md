@@ -21,6 +21,7 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 **Başkasının klasörüne dokunma.** İhtiyacın varsa PR açıklamasına yaz ya da sahibine söyle.
 
 ## Akış
+0. **Serdar'ın `flutter create .` PR'ı `main`'e birleşmeden kimse dal açmaz** (`pubspec.lock` ve `android/` çakışmasın). Birleşince `git pull`, sonra:
 1. `git switch -c <dalın>` → küçük commit'ler → `git push` → `main`'e PR.
 2. PR açıklamasında: ne yapıldı, nasıl denendi, kalan ne. Cemil (kendi Claude'uyla) inceler ve birleştirir. `main`'e doğrudan push yok.
 3. Her PR'dan önce: `flutter analyze` ve `flutter test` temiz olmalı.
@@ -33,5 +34,6 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 - **Giriş/hesap yok.**
 - Marka, dizi, oyun karakteri, telifli müzik/görsel/font yok. Font ve ses yalnız açık lisanslı (OFL, CC0) olsun, kaynak `store/LICENSES.md`'ye yazılsın.
 - Hedef kitle 13+; çocuklara yönelik dil/görsel kullanma (Aile politikası).
-- `applicationId`: `io.github.cemilcanoz.tuptesen` — **değiştirme**, yayından sonra değiştirilemez.
+- `applicationId`: `io.github.cemilcanoz.tupte_sen` (`flutter create` bunu üretir) — **değiştirme**, yayından sonra değiştirilemez.
+- Telefondaki ad `android:label="Tüpte Sen"`; launcher ikonu kendi ikonumuz (Flutter logosu yayına gitmez).
 - `targetSdk`: Play Console'un o anki zorunlu seviyesi (Serdar kontrol eder).
