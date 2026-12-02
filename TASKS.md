@@ -41,7 +41,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 - [ ] Ekran görüntülerinde yalnız izin veren ekip üyelerinin fotoğraflarını ya da kendi çizimlerinizi kullanın (ünlü/stok foto yok)
 
 ## Serdar · Yayın
-- [ ] `docs/index.html`: Play Console'daki **geliştirici adını** ve **iletişim e-postasını** (TR + EN) doldur → Pages'te kontrol et
+- [x] `docs/index.html`: Play Console'daki **geliştirici adını** ve **iletişim e-postasını** (TR + EN) doldur → Pages'te kontrol et
 - [ ] Launcher ikonu: Mehmet Ali'nin ikonuyla `mipmap-*` değiştir (ör. `flutter_launcher_icons`)
 - [x] Manifest: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE`, `CAMERA` için `tools:node="remove"` (INTERNET'e dokunma; debug'da gerekli, release'te kontrol et)
 - [ ] Upload key oluştur (`keytool`), `android/key.properties` (commit YOK), Play App Signing aç
