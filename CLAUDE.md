@@ -45,6 +45,30 @@ Oturum açılınca `.claude/settings.json` hook'u otomatik `git fetch` yapıp ka
 - Bir kişi aynı anda birkaç ajan çalıştırabilir — dosyaları çakışmayan Issue'ları seç (Issue'daki "Dosyalar" satırına bak).
 - Medya görevlerinde ücretli üretim (Higgsfield vb.) öncesi Cemil'e maliyeti söyle, onay al. Kaynak + lisans ilgili README'ye yazılır.
 
+## PR notu ve dürüst puan (hook ile zorunlu)
+PR açarken `.github/pull_request_template.md` doldurulur. `.claude/hooks/pr-check.sh` şunlar yoksa PR açmayı **engeller**: `## Nasıl denendi`, `## Bilinen eksikler`, `PUAN: N/10`, puana uyan `KONTROL:` satırı.
+
+**Puanı dürüst ver.** Düşük puan ceza değil, "buraya iyi bak" demek. Yüksek çıkıp yanlış olan puan ekibin güvenini bozar; orkestratör yüksek puanlı PR'ları da rastgele derin kontrol eder.
+Başlangıç 10, kesintiler:
+| Durum | Puan en fazla / kesinti |
+|---|---|
+| `flutter test` çalıştırılmadı ya da kırmızı | en fazla 5 |
+| `flutter analyze` çalıştırılmadı ya da hata var | en fazla 6 |
+| Yeni mantık için test yazılmadı | −2 |
+| UI değişti ama açık+koyu ekran görüntüsü yok / gerçek cihazda/emülatörde açılmadı | −2 |
+| Issue dışı dosyaya dokunuldu (ortak dosya dahil) | −1 her biri, en fazla −3 |
+| "Bilinen eksikler"de çözülmemiş madde var | −1 her biri |
+| Play politikasına dokunan değişiklik (izin, paket, ağ, veri) | en fazla 6 (Serdar'ın `play-policy-insights` kontrolü şart) |
+| Emin olmadığın/tahmin ettiğin bir davranış var | −1 ve gerekçede yaz |
+
+**Puan → kontrol seviyesi** (`KONTROL:` satırına aynen yaz):
+| PUAN | KONTROL | Ne olur |
+|---|---|---|
+| 9–10 | `hafif` | Bir kişi okur, CI/test yeşilse birleşir |
+| 7–8 | `normal` | Bir kişi + `/code-review` (Claude) ya da Carbon incelemesi |
+| 5–6 | `derin` | İki kişi + Carbon + birleştiren kişi telefonda dener |
+| 0–4 | `derin` + **taslak PR** (`--draft`) | Birleştirilmez; sahibi eksikleri kapatıp puanı yeniler |
+
 ## Akış
 0. **Serdar'ın `flutter create .` PR'ı `main`'e birleşmeden kimse dal açmaz** (`pubspec.lock` ve `android/` çakışmasın). Birleşince `git pull`, sonra:
 1. `git switch -c <dalın>` → küçük commit'ler → `git push` → `main`'e PR.
