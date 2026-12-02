@@ -20,10 +20,16 @@
 - [ ] Kategori: Oyun › Bulmaca · etiketler · iletişim e-postası (ortak ekip e-postası önerilir)
 
 ## Sürüm
-- [ ] `applicationId` = `io.github.cemilcanoz.tupte_sen`, `android:label="Tüpte Sen"`, launcher ikonu bizim ikon
-- [ ] `targetSdk` = Play'in güncel zorunluluğu (`android/app/build.gradle(.kts)`)
+- [x] `applicationId` = `io.github.cemilcanoz.tupte_sen`, `android:label="Tüpte Sen"`
+- [ ] Launcher ikonu bizim ikon (Mehmet Ali'nin 512×512 ikonu gelince `flutter_launcher_icons`)
+- [x] `targetSdk = 36` sabitlendi (`android/app/build.gradle.kts`). Her sürümden önce Play'in güncel zorunluluğunu teyit et.
 - [ ] `versionCode` her yüklemede +1 (`pubspec.yaml` version: 1.0.0+N)
-- [ ] Upload key: `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+- [ ] Upload key (repo DIŞINDA bir klasörde): `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+  - Windows'ta `keytool` Android Studio ile gelir: `"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`
+  - Anahtarı ve şifreleri iki ayrı yerde yedekle (ör. şifre yöneticisi + harici disk)
+- [ ] `release/key.properties.example` → `android/key.properties` olarak kopyala, doldur (commit YOK; `git status`'ta görünmemeli)
+- [x] `android/app/build.gradle.kts`: `key.properties` varsa release upload key ile imzalanır, yoksa debug anahtarıyla
+- [ ] Play App Signing açık (yeni uygulamalarda varsayılan)
 - [ ] `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
 - [ ] Manifest kontrol: release AAB'de `INTERNET`, `READ_MEDIA_*`, `CAMERA` **yok** (App Bundle Explorer › izinler). Debug'da INTERNET olması normal.
 - [ ] App Bundle Explorer'da 16 KB bellek sayfası uyarısı yok

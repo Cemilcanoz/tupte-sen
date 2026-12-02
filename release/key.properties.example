@@ -1,0 +1,7 @@
+# Bu dosyayı android/key.properties olarak kopyala ve doldur. android/key.properties ASLA commit edilmez.
+# storeFile, android/app/ klasörüne göredir. Anahtar dosyasını repo DIŞINDA tutmak en güvenlisi:
+#   Windows: storeFile=C:/Users/<sen>/keys/upload-keystore.jks
+storePassword=<anahtar deposu şifresi>
+keyPassword=<anahtar şifresi>
+keyAlias=upload
+storeFile=<upload-keystore.jks dosyasının tam yolu>

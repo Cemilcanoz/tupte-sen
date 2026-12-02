@@ -7,7 +7,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 
 ## Saat 0–1 · Başlangıç (herkes)
 - [ ] Herkes Flutter kurar (`flutter doctor` temiz) ve repoyu klonlar. **Dal açmayı bekler.**
-- [ ] Serdar: `flutter create .` ile Android klasörünü üretir, `android:label="Tüpte Sen"` yapar, PR açar; Cemil birleştirir.
+- [x] Serdar: `flutter create .` ile Android klasörünü üretir, `android:label="Tüpte Sen"` yapar, PR açar; Cemil birleştirir.
 - [ ] Herkes `git pull` → ancak şimdi kendi dalını açar.
 - [ ] Cemil: Saat 0'da modül sözleşmelerini (aşağıdaki "Ortak sözleşme") ekip grubuna duyurur.
 - [ ] Cemil: GitHub Issues'ı kontrol eder, motor görevine (Issue #1) sahip bulunana kadar takip eder.
@@ -43,7 +43,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 ## Serdar · Yayın
 - [ ] `docs/index.html`: Play Console'daki **geliştirici adını** ve **iletişim e-postasını** (TR + EN) doldur → Pages'te kontrol et
 - [ ] Launcher ikonu: Mehmet Ali'nin ikonuyla `mipmap-*` değiştir (ör. `flutter_launcher_icons`)
-- [ ] Manifest: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE`, `CAMERA` için `tools:node="remove"` (INTERNET'e dokunma; debug'da gerekli, release'te kontrol et)
+- [x] Manifest: `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE`, `CAMERA` için `tools:node="remove"` (INTERNET'e dokunma; debug'da gerekli, release'te kontrol et)
 - [ ] Upload key oluştur (`keytool`), `android/key.properties` (commit YOK), Play App Signing aç
 - [ ] `flutter build appbundle --release` → AAB → Play Console › App Bundle Explorer: izinler listesinde INTERNET/medya/kamera yok mu, 16 KB sayfa boyutu uyarısı var mı
 - [ ] Mağaza girişi: kısa/uzun açıklama, görseller, kategori: Oyun › Bulmaca, iletişim e-postası
