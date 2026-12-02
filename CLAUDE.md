@@ -2,6 +2,16 @@
 
 Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, sonra **kendi modülünün** `CLAUDE.md`'sini oku.
 
+## ⚠️ KURAL 0 — Her yeni göreve başlamadan kod güncel mi bak
+Ekip paralel çalışıyor; main sürekli değişiyor. Eski kodda çalışmak çakışma ve boşa iş demek.
+1. `git fetch origin` → `git status -sb` ile bulunduğun dalın `origin/main`'in kaç commit gerisinde olduğuna bak.
+2. **Yeni görev:** `git switch main && git pull --ff-only && git switch -c gorev/<no>-kisa-ad` — dalı her zaman en güncel main'den aç.
+3. **Süren görev:** `git rebase origin/main` (çakışma çıkarsa kendi değişikliğini koruyarak çöz; başkasının kodunu silme, emin değilsen dur ve kullanıcıya sor).
+4. Sonra `flutter pub get`; değişen ortak sözleşmeleri (`lib/core/`) yeniden oku.
+5. **PR açmadan hemen önce** 1–3'ü tekrarla, ardından `flutter analyze` + `flutter test`.
+6. Bağımlı olduğun PR henüz birleşmediyse onun dalının üstüne kurma; ya bekle ya da sözleşmeye (arayüze) göre yaz.
+Oturum açılınca `.claude/settings.json` hook'u otomatik `git fetch` yapıp kaç commit geride olduğunu sana söyler; geride isen önce güncelle.
+
 ## Uygulama
 Çevrimdışı tüp sıralama bulmacası (Flutter, yalnız Android). Toplar renk ya da kullanıcının seçtiği fotoğraf olabilir. Aynı renk/fotoğrafı aynı tüpe topla.
 
@@ -55,6 +65,18 @@ Claude Code bunları görev uyunca kendisi kullanır; adını yazarak da çağı
 | Cemil | PR incelerken yapı kontrolü | `flutter-apply-architecture-best-practices` |
 | Cemil / Serdar | Uçtan uca deneme | `flutter-add-integration-test` |
 | Serdar | AAB'den önce ve her sürümde | `play-policy-insights`, `android-permissions-security` |
+
+| UI yapan herkes | Ekran/bileşen tasarlarken | `ui-ux-pro-max` (`--stack flutter`), `flutter-material-theming`, `flutter-animations` |
+| UI yapan herkes | Görsel yön ararken / "AI gibi görünmesin" | `frontend-design` (web odaklı; ilkeleri Flutter'a uyarla) |
+| Herkes | Ekran bitince | `flutter-accessibility` + `ui-ux-pro-max` › `references/pro-rules.md` teslim kontrol listesi |
+| #34 sahibi | TR/EN | `flutter-internationalization` |
+
+### Tasarımı uçurmak için akış (her UI görevinde)
+1. `ui-ux-pro-max` ile ara: `python .claude/skills/ui-ux-pro-max/scripts/search.py "puzzle game tactile calm" --stack flutter` (+ gerekirse `--domain ux`).
+2. Renk/yazı/boşluk **yalnız** `AppTheme` / `Theme.of(context)` üzerinden (`flutter-material-theming`); ham hex yazma.
+3. Hareket anlam taşısın, 150–350 ms, `MediaQuery.disableAnimations` (azaltılmış hareket) saygı (`flutter-animations`).
+4. Dokunma alanı ≥48 dp, kontrast 4.5:1, iki temada ekran görüntüsü al ve PR'a ekle.
+5. Medya/marka yönü için `design/MEDYA-REHBERI.md`.
 
 Not: `flutter-apply-architecture-best-practices` büyük projeler için katmanlı yapı önerir; bu gece mevcut klasör düzenini **bozma**, yalnız kontrol listesi olarak kullan.
 

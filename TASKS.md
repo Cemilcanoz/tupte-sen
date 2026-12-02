@@ -15,7 +15,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 ## Saat 0–1 · Başlangıç (herkes)
 - [ ] Herkes Flutter kurar (`flutter doctor` temiz) ve repoyu klonlar. **Dal açmayı bekler.**
 - [ ] Serdar: `flutter create .` ile Android klasörünü üretir, `android:label="Tüpte Sen"` yapar, PR açar; Cemil birleştirir.
-- [ ] Herkes `git pull` → ancak şimdi kendi dalını açar.
+- [ ] Herkes `git pull` → ancak şimdi kendi dalını açar. Her yeni görevde: CLAUDE.md › KURAL 0 (güncel main).
 - [ ] Cemil: Saat 0'da modül sözleşmelerini (aşağıdaki "Ortak sözleşme") ekip grubuna duyurur.
 - [ ] Cemil: GitHub Issues'ı kontrol eder, motor görevine (Issue #1) sahip bulunana kadar takip eder.
 - [ ] Serdar: Play Console'da uygulamayı oluşturur ("Tüpte Sen", oyun, ücretsiz). Testçi listesini toplamaya başlar.

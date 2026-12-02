@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git fetch --quiet origin 2>/dev/null; b=$(git rev-parse --abbrev-ref HEAD 2>/dev/null); n=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo '?'); echo \"[guncellik] dal: $b | origin/main'in $n commit gerisinde. Goreve baslamadan CLAUDE.md > KURAL 0'i uygula (0 degilse once guncelle).\""
+          }
+        ]
+      }
+    ]
+  }
+}
