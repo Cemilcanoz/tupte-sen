@@ -1,5 +1,5 @@
 # Modül: Foto modu + ayarlar — Sahibi: Mehmet Ali Uçak (dal: `feat/foto`)
-Klasörler: `lib/photos/`, `store/` (+ `test/photo_*`).
+Klasörler: `lib/photos/` (+ `test/photo_*`). Mağaza görselleri artık `medya` etiketli sahipsiz görevler.
 
 ## Politika (en kritik modül)
 - Yalnız `image_picker` → `pickMultiImage(maxWidth: 512, maxHeight: 512, imageQuality: 85, limit: max, requestFullMetadata: false)`. Android 13+'ta sistem Photo Picker'ı açar, **izin istemez**, fotoğrafı seçerken küçültür (ek paket yok).
@@ -14,5 +14,4 @@ Klasörler: `lib/photos/`, `store/` (+ `test/photo_*`).
 - Ayarlarda gizlilik: metni uygulama içinde `AlertDialog` ile göster, altına URL'yi kopyalama düğmesi (`Clipboard.setData`). `url_launcher` ekleme.
 - İkonu (512×512) ilk 1 saatte Serdar'a ver.
 
-## store/
-Bkz. `store/README.md`. Görsellerde marka/karakter/telifli içerik yok.
+- Ayarlar ekranında yer aç: tema seçici, ses anahtarı, titreşim anahtarı başka görevlerden widget olarak gelecek; sen yalnız yerleştir.

@@ -27,7 +27,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 - [ ] Birleşen her sürümü telefonda dene (Serdar'ın APK'sı ya da `flutter run`)
 - [ ] Testçi listesine 12+ kişi bulmada Serdar'a destek
 
-## AÇIK GÖREV · Motor + tahta (Issue #1 / #2) — ilk boşa çıkan alır
+## SAHİPSİZ · Motor + tahta (Issue #1 / #2) — ilk boşa çıkan alır
 - [ ] `GameEngine`: canMove, move, undo, isSolved → `flutter test` yeşil
 - [ ] `GameScreen`: tüpleri çiz, dokun-seç-bırak, taşıma animasyonu, geri al, yeniden başlat
 - [ ] Kazanınca diyalog → `Navigator.pop(context, true)` (ilerlemeyi `lib/levels/` kaydeder; motor `lib/levels/` import etmez)
@@ -40,12 +40,9 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 - [ ] Ana ekranın üstünde **"📸 Kendi fotoğraflarınla oyna"** kartı → `SettingsScreen`'i açar (uygulamanın farkı ilk ekranda görünsün)
 - [ ] `GameScreen`'den `true` dönerse `markCompleted` + sonraki seviyeyi aç; görünüm için `PhotoService().activeSkin()`
 
-## Mehmet Ali · Foto modu + mağaza görselleri
+## Mehmet Ali · Foto modu + ayarlar
 - [ ] `PhotoService`: seçerken 512 px'e küçült, uygulama klasörüne kopyala, sil; aç/kapa tercihi; `activeSkin()`
 - [ ] `PhotoSkin` (`BoxFit.cover` + `cacheWidth`) + `SettingsScreen` (anahtar, foto seç/sil, uygulama içi gizlilik metni)
-- [ ] **İlk 1 saatte** 512×512 ikonu Serdar'a ver (launcher ikonu için)
-- [ ] `store/`: 512×512 ikon, 1024×500 öne çıkan görsel, 4+ ekran görüntüsü (telefon), TR/EN açıklamalar
-- [ ] Ekran görüntülerinde yalnız izin veren ekip üyelerinin fotoğraflarını ya da kendi çizimlerinizi kullanın (ünlü/stok foto yok)
 
 ## Serdar · Yayın
 - [ ] `docs/index.html`: Play Console'daki **geliştirici adını** ve **iletişim e-postasını** (TR + EN) doldur → Pages'te kontrol et
@@ -58,7 +55,11 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 - [ ] Kapalı test kanalı → AAB yükle → 12+ testçi (Google Grubu önerilir) → incelemeye gönder
 - [ ] Testçilere katılım linkini dağıt; 14 gün boyunca silmemelerini iste
 
-## AÇIK GÖREV · Ses entegrasyonu (Issue #10)
+## SAHİPSİZ GÖREVLER (paralel ajanlarla) — https://github.com/Cemilcanoz/tupte-sen/issues?q=is:open+label:sahipsiz
+Kod ve medya işlerinin listesi GitHub'da. Medya olanlar `medya` etiketli: https://github.com/Cemilcanoz/tupte-sen/issues?q=is:open+label:medya
+Kural: `CLAUDE.md` › Paralel ajan kuralları. Bu gece öncelik: ikon (Serdar'ın launcher'ı bekliyor) → tema seçici → kazanma ekranı → mağaza metinleri.
+
+## SAHİPSİZ · Ses entegrasyonu (Issue #10)
 - [ ] `lib/core/sounds.dart` → audioplayers ile `play()`; GameScreen'de secim/birak/hata/geri_al/tup_tamam/kazan
 - [ ] Ayarlara "Ses" anahtarı (Mehmet Ali'nin ekranında, `Sounds.instance.setOn`)
 
