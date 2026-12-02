@@ -62,4 +62,14 @@ void main() {
   test('yarım dolu tek renk tüp kazandırmaz', () {
     expect(GameEngine(lvl([[0, 0], [0, 0]])).isSolved, isFalse);
   });
+
+  test('hamle kalmayınca hasAnyMove false', () {
+    // Boş tüp yok, tüm tüpler dolu ve üst renkler farklı.
+    expect(GameEngine(lvl([[0, 1, 0, 1], [1, 0, 1, 0]])).hasAnyMove, isFalse);
+  });
+
+  test('boş tüp ya da aynı renk üstü varsa hasAnyMove true', () {
+    expect(GameEngine(lvl([[0, 1, 0, 1], [1, 0, 1, 0], []])).hasAnyMove, isTrue);
+    expect(GameEngine(lvl([[0, 1, 0, 1], [1, 0, 1]])).hasAnyMove, isTrue);
+  });
 }

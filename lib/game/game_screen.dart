@@ -7,6 +7,7 @@ import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/game_engine.dart';
 import '../core/models.dart';
+import 'stuck_banner.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key, required this.level, this.skin = const ColorSkin()});
@@ -93,6 +94,12 @@ class _GameScreenState extends State<GameScreen> {
             onPressed: _won ? null : _restart,
           ),
         ],
+      ),
+      // #36: hamle kalmayınca uyarı şeridi.
+      bottomNavigationBar: StuckBanner(
+        visible: !_won && !_engine.hasAnyMove,
+        onUndo: _engine.history.isEmpty ? null : _undo,
+        onRestart: _restart,
       ),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
