@@ -57,7 +57,7 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 
 ## SAHİPSİZ GÖREVLER (paralel ajanlarla) — https://github.com/Cemilcanoz/tupte-sen/issues?q=is:open+label:sahipsiz
 Kod ve medya işlerinin listesi GitHub'da. Medya olanlar `medya` etiketli: https://github.com/Cemilcanoz/tupte-sen/issues?q=is:open+label:medya
-Kural: `CLAUDE.md` › Paralel ajan kuralları. Bu gece öncelik: ikon (Serdar'ın launcher'ı bekliyor) → tema seçici → kazanma ekranı → mağaza metinleri.
+Kural: `CLAUDE.md` › Paralel ajan kuralları. Medya görevleri için niyet + promptlar: `design/MEDYA-REHBERI.md`. Operasyon işleri (`operasyon` etiketi): #29 Flutter sürümü, #30 ekip e-postası, #31 testçi grubu. Bu gece öncelik: ikon (Serdar'ın launcher'ı bekliyor) → tema seçici → kazanma ekranı → mağaza metinleri.
 
 ## SAHİPSİZ · Ses entegrasyonu (Issue #10)
 - [ ] `lib/core/sounds.dart` → audioplayers ile `play()`; GameScreen'de secim/birak/hata/geri_al/tup_tamam/kazan

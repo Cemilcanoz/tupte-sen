@@ -15,7 +15,7 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 | **SAHİPSİZ** | Diğer kod ve medya görevleri — Issues'ta `sahipsiz` etiketi | Issue'da yazan dosyalar | `gorev/<no>-ad` |
 | Serdar Korkmaz | Play Console + gizlilik + imza + testçiler | `docs/`, `release/`, `android/` imza ayarları | `feat/yayin` |
 
-**Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `lib/core/models.dart`, `lib/core/ball_skin.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
+**Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `pubspec.lock`, `lib/core/models.dart`, `lib/core/ball_skin.dart`, `lib/core/app_theme.dart`, `lib/core/sounds.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
 
 **Sahipsiz görevi üstlenme kuralı:** GitHub'da Issue #1'e "ben alıyorum" yaz ve kendini assignee yap. Assignee'si olan göreve başkası dokunmaz. Motor tek kişiye fazlaysa iki parçaya bölünür: `GameEngine` + test (saf Dart) ve `GameScreen` (çizim) — ikinci parça Issue #2.
 
@@ -29,6 +29,8 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 ## Paralel ajan kuralları (sahipsiz görevler)
 - Görevler GitHub Issues'ta. Etiketler: `sahipsiz` = kimse almadı · `medya` = görsel/ses/video/metin üretimi · `sonra` = kapalı test sırasında.
 - Bir görevi almak: Issue'ya yorum + kendini assignee yap. **Bir ajan = bir Issue = bir dal**: `gorev/<no>-kisa-ad`.
+- `SettingsScreen` ve `GameScreen`'e başka görevler **kendi widget dosyalarını** yazar; ekrana yerleştirme tek satırlık ekleme olur (ayarlarda hazır yuvalar var).
+- `pubspec.lock`: yalnız ekibin ortak Flutter sürümüyle üretilir; farklı sürümle oluşan lock değişikliğini PR'a koyma.
 - Ajan yalnız Issue'da yazan dosyalara dokunur; mümkünse **yeni dosya** açar. Ortak dosyaya (app.dart, pubspec.yaml, models.dart) eklemeyi en küçük haliyle yapar ve PR açıklamasında belirtir.
 - Bir kişi aynı anda birkaç ajan çalıştırabilir — dosyaları çakışmayan Issue'ları seç (Issue'daki "Dosyalar" satırına bak).
 - Medya görevlerinde ücretli üretim (Higgsfield vb.) öncesi Cemil'e maliyeti söyle, onay al. Kaynak + lisans ilgili README'ye yazılır.
