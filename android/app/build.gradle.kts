@@ -3,6 +3,9 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    // gradle.properties'te android.builtInKotlin=false: aşağıdaki kotlin { } bloğu ve MainActivity.kt için gerekli.
+    // Bu satır olmadan eski Flutter sürümlerinde (ör. 3.41) derleme "Unresolved reference 'compilerOptions'" ile düşer.
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
