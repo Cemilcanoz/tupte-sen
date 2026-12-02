@@ -2,6 +2,16 @@
 
 Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, sonra **kendi modülünün** `CLAUDE.md`'sini oku.
 
+## ⚠️ KURAL 0 — Her yeni göreve başlamadan kod güncel mi bak
+Ekip paralel çalışıyor; main sürekli değişiyor. Eski kodda çalışmak çakışma ve boşa iş demek.
+1. `git fetch origin` → `git status -sb` ile bulunduğun dalın `origin/main`'in kaç commit gerisinde olduğuna bak.
+2. **Yeni görev:** `git switch main && git pull --ff-only && git switch -c gorev/<no>-kisa-ad` — dalı her zaman en güncel main'den aç.
+3. **Süren görev:** `git rebase origin/main` (çakışma çıkarsa kendi değişikliğini koruyarak çöz; başkasının kodunu silme, emin değilsen dur ve kullanıcıya sor).
+4. Sonra `flutter pub get`; değişen ortak sözleşmeleri (`lib/core/`) yeniden oku.
+5. **PR açmadan hemen önce** 1–3'ü tekrarla, ardından `flutter analyze` + `flutter test`.
+6. Bağımlı olduğun PR henüz birleşmediyse onun dalının üstüne kurma; ya bekle ya da sözleşmeye (arayüze) göre yaz.
+Oturum açılınca `.claude/settings.json` hook'u otomatik `git fetch` yapıp kaç commit geride olduğunu sana söyler; geride isen önce güncelle.
+
 ## Uygulama
 Çevrimdışı tüp sıralama bulmacası (Flutter, yalnız Android). Toplar renk ya da kullanıcının seçtiği fotoğraf olabilir. Aynı renk/fotoğrafı aynı tüpe topla.
 
@@ -15,7 +25,7 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 | **SAHİPSİZ** | Diğer kod ve medya görevleri — Issues'ta `sahipsiz` etiketi | Issue'da yazan dosyalar | `gorev/<no>-ad` |
 | Serdar Korkmaz | Play Console + gizlilik + imza + testçiler | `docs/`, `release/`, `android/` imza ayarları | `feat/yayin` |
 
-**Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `lib/core/models.dart`, `lib/core/ball_skin.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
+**Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `pubspec.lock`, `lib/core/models.dart`, `lib/core/ball_skin.dart`, `lib/core/app_theme.dart`, `lib/core/sounds.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
 
 **Sahipsiz görevi üstlenme kuralı:** GitHub'da Issue #1'e "ben alıyorum" yaz ve kendini assignee yap. Assignee'si olan göreve başkası dokunmaz. Motor tek kişiye fazlaysa iki parçaya bölünür: `GameEngine` + test (saf Dart) ve `GameScreen` (çizim) — ikinci parça Issue #2.
 
@@ -29,9 +39,35 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 ## Paralel ajan kuralları (sahipsiz görevler)
 - Görevler GitHub Issues'ta. Etiketler: `sahipsiz` = kimse almadı · `medya` = görsel/ses/video/metin üretimi · `sonra` = kapalı test sırasında.
 - Bir görevi almak: Issue'ya yorum + kendini assignee yap. **Bir ajan = bir Issue = bir dal**: `gorev/<no>-kisa-ad`.
+- `SettingsScreen` ve `GameScreen`'e başka görevler **kendi widget dosyalarını** yazar; ekrana yerleştirme tek satırlık ekleme olur (ayarlarda hazır yuvalar var).
+- `pubspec.lock`: yalnız ekibin ortak Flutter sürümüyle üretilir; farklı sürümle oluşan lock değişikliğini PR'a koyma.
 - Ajan yalnız Issue'da yazan dosyalara dokunur; mümkünse **yeni dosya** açar. Ortak dosyaya (app.dart, pubspec.yaml, models.dart) eklemeyi en küçük haliyle yapar ve PR açıklamasında belirtir.
 - Bir kişi aynı anda birkaç ajan çalıştırabilir — dosyaları çakışmayan Issue'ları seç (Issue'daki "Dosyalar" satırına bak).
 - Medya görevlerinde ücretli üretim (Higgsfield vb.) öncesi Cemil'e maliyeti söyle, onay al. Kaynak + lisans ilgili README'ye yazılır.
+
+## PR notu ve dürüst puan (hook ile zorunlu)
+PR açarken `.github/pull_request_template.md` doldurulur. `.claude/hooks/pr-check.sh` şunlar yoksa PR açmayı **engeller**: `## Nasıl denendi`, `## Bilinen eksikler`, `PUAN: N/10`, puana uyan `KONTROL:` satırı.
+
+**Puanı dürüst ver.** Düşük puan ceza değil, "buraya iyi bak" demek. Yüksek çıkıp yanlış olan puan ekibin güvenini bozar; orkestratör yüksek puanlı PR'ları da rastgele derin kontrol eder.
+Başlangıç 10, kesintiler:
+| Durum | Puan en fazla / kesinti |
+|---|---|
+| `flutter test` çalıştırılmadı ya da kırmızı | en fazla 5 |
+| `flutter analyze` çalıştırılmadı ya da hata var | en fazla 6 |
+| Yeni mantık için test yazılmadı | −2 |
+| UI değişti ama açık+koyu ekran görüntüsü yok / gerçek cihazda/emülatörde açılmadı | −2 |
+| Issue dışı dosyaya dokunuldu (ortak dosya dahil) | −1 her biri, en fazla −3 |
+| "Bilinen eksikler"de çözülmemiş madde var | −1 her biri |
+| Play politikasına dokunan değişiklik (izin, paket, ağ, veri) | en fazla 6 (Serdar'ın `play-policy-insights` kontrolü şart) |
+| Emin olmadığın/tahmin ettiğin bir davranış var | −1 ve gerekçede yaz |
+
+**Puan → kontrol seviyesi** (`KONTROL:` satırına aynen yaz):
+| PUAN | KONTROL | Ne olur |
+|---|---|---|
+| 9–10 | `hafif` | Bir kişi okur, CI/test yeşilse birleşir |
+| 7–8 | `normal` | Bir kişi + `/code-review` (Claude) ya da Carbon incelemesi |
+| 5–6 | `derin` | İki kişi + Carbon + birleştiren kişi telefonda dener |
+| 0–4 | `derin` + **taslak PR** (`--draft`) | Birleştirilmez; sahibi eksikleri kapatıp puanı yeniler |
 
 ## Akış
 0. **Serdar'ın `flutter create .` PR'ı `main`'e birleşmeden kimse dal açmaz** (`pubspec.lock` ve `android/` çakışmasın). Birleşince `git pull`, sonra:
@@ -53,6 +89,18 @@ Claude Code bunları görev uyunca kendisi kullanır; adını yazarak da çağı
 | Cemil | PR incelerken yapı kontrolü | `flutter-apply-architecture-best-practices` |
 | Cemil / Serdar | Uçtan uca deneme | `flutter-add-integration-test` |
 | Serdar | AAB'den önce ve her sürümde | `play-policy-insights`, `android-permissions-security` |
+
+| UI yapan herkes | Ekran/bileşen tasarlarken | `ui-ux-pro-max` (`--stack flutter`), `flutter-material-theming`, `flutter-animations` |
+| UI yapan herkes | Görsel yön ararken / "AI gibi görünmesin" | `frontend-design` (web odaklı; ilkeleri Flutter'a uyarla) |
+| Herkes | Ekran bitince | `flutter-accessibility` + `ui-ux-pro-max` › `references/pro-rules.md` teslim kontrol listesi |
+| #34 sahibi | TR/EN | `flutter-internationalization` |
+
+### Tasarımı uçurmak için akış (her UI görevinde)
+1. `ui-ux-pro-max` ile ara: `python .claude/skills/ui-ux-pro-max/scripts/search.py "puzzle game tactile calm" --stack flutter` (+ gerekirse `--domain ux`).
+2. Renk/yazı/boşluk **yalnız** `AppTheme` / `Theme.of(context)` üzerinden (`flutter-material-theming`); ham hex yazma.
+3. Hareket anlam taşısın, 150–350 ms, `MediaQuery.disableAnimations` (azaltılmış hareket) saygı (`flutter-animations`).
+4. Dokunma alanı ≥48 dp, kontrast 4.5:1, iki temada ekran görüntüsü al ve PR'a ekle.
+5. Medya/marka yönü için `design/MEDYA-REHBERI.md`.
 
 Not: `flutter-apply-architecture-best-practices` büyük projeler için katmanlı yapı önerir; bu gece mevcut klasör düzenini **bozma**, yalnız kontrol listesi olarak kullan.
 
