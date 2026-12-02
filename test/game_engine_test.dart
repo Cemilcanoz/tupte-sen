@@ -29,4 +29,37 @@ void main() {
     expect(GameEngine(lvl([[0, 0, 0, 0], [], [1, 1, 1, 1]])).isSolved, isTrue);
     expect(GameEngine(lvl([[0, 0, 0, 1], [1, 1, 1, 0]])).isSolved, isFalse);
   });
+
+  test('hedefte yer kadar top taşınır', () {
+    final e = GameEngine(lvl([[0, 0, 0], [1, 0, 0]]));
+    expect(e.move(0, 1), isTrue);
+    expect(e.tubes, [[0, 0], [1, 0, 0, 0]]);
+    expect(e.history.single.count, 1);
+    expect(e.undo(), isTrue);
+    expect(e.tubes, [[0, 0, 0], [1, 0, 0]]);
+  });
+
+  test('dolu tüpe, boş tüpten ve kendine taşınamaz', () {
+    final e = GameEngine(lvl([[0, 0, 0, 0], [0], []]));
+    expect(e.canMove(1, 0), isFalse);
+    expect(e.canMove(2, 1), isFalse);
+    expect(e.canMove(1, 1), isFalse);
+    expect(e.canMove(0, 5), isFalse);
+    expect(e.move(1, 0), isFalse);
+    expect(e.history, isEmpty);
+  });
+
+  test('geçmiş yokken geri alma false döner', () {
+    expect(GameEngine(lvl([[0]])).undo(), isFalse);
+  });
+
+  test('seviye verisi kopyalanır, motor onu değiştirmez', () {
+    final level = lvl([[0, 1], []]);
+    GameEngine(level).move(0, 1);
+    expect(level.tubes, [[0, 1], []]);
+  });
+
+  test('yarım dolu tek renk tüp kazandırmaz', () {
+    expect(GameEngine(lvl([[0, 0], [0, 0]])).isSolved, isFalse);
+  });
 }
