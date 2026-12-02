@@ -27,6 +27,7 @@
 - [ ] `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
 - [ ] Manifest kontrol: release AAB'de `INTERNET`, `READ_MEDIA_*`, `CAMERA` **yok** (App Bundle Explorer › izinler). Debug'da INTERNET olması normal.
 - [ ] App Bundle Explorer'da 16 KB bellek sayfası uyarısı yok
+- [ ] Claude'a: "play-policy-insights skill'iyle bu uygulamayı denetle" → raporu (`.scratch/.../compliance_report.md`) oku, bulguları kapat
 
 ## Kapalı test
 - [ ] Test › Kapalı test › kanal oluştur → AAB yükle

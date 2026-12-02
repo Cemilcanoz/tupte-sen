@@ -27,6 +27,22 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 3. Her PR'dan önce: `flutter analyze` ve `flutter test` temiz olmalı.
 4. Takıldıysan 20 dakikadan fazla bekleme: ekip grubuna yaz, Cemil yeniden dağıtır.
 
+## Skill'ler (`.claude/skills/`, resmi Flutter + Google Android)
+Claude Code bunları görev uyunca kendisi kullanır; adını yazarak da çağırabilirsin (ör. "play-policy-insights skill'ini çalıştır"). Kaynaklar: `.claude/skills/KAYNAKLAR.md`. Dart MCP sunucusu `.mcp.json`'da (Dart 3.9+ gerekir; Claude Code ilk açılışta onay ister).
+
+| Kim | Ne zaman | Skill |
+|---|---|---|
+| Herkes | PR'dan önce | `dart-run-static-analysis` |
+| Herkes | `pub get` patlarsa | `dart-resolve-package-conflicts` |
+| Herkes | Uygulama çalışırken hata | `dart-fix-runtime-errors`, `flutter-fix-layout-issues` |
+| Motor (#1) + Samet | Saf Dart mantığı | `dart-add-unit-test` |
+| Tahta (#2) + Samet + Mehmet Ali | Ekranlar | `flutter-add-widget-test`, `flutter-build-responsive-layout` |
+| Cemil | PR incelerken yapı kontrolü | `flutter-apply-architecture-best-practices` |
+| Cemil / Serdar | Uçtan uca deneme | `flutter-add-integration-test` |
+| Serdar | AAB'den önce ve her sürümde | `play-policy-insights`, `android-permissions-security` |
+
+Not: `flutter-apply-architecture-best-practices` büyük projeler için katmanlı yapı önerir; bu gece mevcut klasör düzenini **bozma**, yalnız kontrol listesi olarak kullan.
+
 ## Play politikası — kesin kurallar (ihlal = red)
 - **İnternet yok:** release manifest'e `INTERNET` izni ekleme. Ağ kütüphanesi, analitik, Firebase, crash raporlama ekleme.
 - **Reklam yok** (v1). AdMob sonra.
