@@ -73,4 +73,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(undoBtn).onPressed, isNull);
   });
+
+  testWidgets('hamle kalmayınca uyarı şeridi çıkar, geri alınca kaybolur', (tester) async {
+    // Tek geçerli hamle 1 → 2; sonrasında hiç hamle kalmaz.
+    await open(tester, const Level(number: 3, tubes: [[1, 2, 0, 2], [1, 2, 1, 0], [1, 0, 0]]));
+    expect(find.byKey(const ValueKey('stuck-banner')), findsNothing);
+    await tester.tap(tube(1));
+    await tester.pumpAndSettle();
+    await tester.tap(tube(2));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('stuck-banner')), findsOneWidget);
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('stuck-banner')), findsNothing);
+  });
 }

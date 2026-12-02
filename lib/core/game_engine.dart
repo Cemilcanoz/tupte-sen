@@ -63,6 +63,16 @@ class GameEngine {
     return t.length == capacity && t.every((c) => c == t.first);
   }
 
+  /// En az bir geçerli hamle var mı. Yoksa oyuncu sıkışmıştır (geri al / yeniden başla).
+  bool get hasAnyMove {
+    for (var from = 0; from < tubes.length; from++) {
+      for (var to = 0; to < tubes.length; to++) {
+        if (canMove(from, to)) return true;
+      }
+    }
+    return false;
+  }
+
   bool get isSolved =>
       List.generate(tubes.length, (i) => i).every((i) => tubes[i].isEmpty || isTubeComplete(i));
 }
