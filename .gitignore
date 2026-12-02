@@ -1,0 +1,20 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock.bak
+*.iml
+.idea/
+.vscode/
+
+# Android imza dosyaları — ASLA commit etme
+*.jks
+*.keystore
+android/key.properties
+android/local.properties
+upload-keystore*
+
+# Kişisel veri
+release/testers-private.*
