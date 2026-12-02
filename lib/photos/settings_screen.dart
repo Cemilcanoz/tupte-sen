@@ -1,6 +1,7 @@
 // Sahibi: Mehmet Ali. Diğer görevler buraya KENDİ widget dosyalarını yazar; yerleştirme tek satır olur.
 // Yuvalar (her biri ayrı Issue): tema seçici #12, titreşim #17, ses anahtarı #10, hakkında/lisanslar.
 import 'package:flutter/material.dart';
+import '../settings/theme_picker.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -13,8 +14,8 @@ class SettingsScreen extends StatelessWidget {
         children: const [
           // Mehmet Ali: "Kendi fotoğraflarınla oyna" anahtarı + foto seç/sil
           _Slot('Foto modu'),
-          // #12 → ThemePicker()
-          _Slot('Tema'),
+          // #12
+          ThemePicker(),
           // #10 → SoundSwitch()
           _Slot('Ses'),
           // #17 → HapticsSwitch()
