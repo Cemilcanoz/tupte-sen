@@ -1,0 +1,9 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tüpte Sen sesleri</title>
+<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:24px auto;padding:0 16px}button{display:block;width:100%;margin:8px 0;padding:14px;font-size:16px;border-radius:12px;border:1px solid #ccc;background:#f4f1ff;cursor:pointer}</style>
+<h1>Tüpte Sen sesleri</h1>
+<script>
+for (const [f,t] of [["secim","Seçim"],["birak","Bırak (tok)"],["hata","Hata"],["geri_al","Geri al"],["tup_tamam","Tüp tamam"],["kazan","Kazan"]]) {
+  const b=document.createElement("button"); b.textContent="▶ "+t; b.onclick=()=>new Audio(f+".ogg").play(); document.body.appendChild(b);
+}
+</script></html>

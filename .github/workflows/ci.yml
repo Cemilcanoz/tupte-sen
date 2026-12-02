@@ -1,0 +1,29 @@
+# Her PR ve main'e push'ta flutter analyze + flutter test.
+# Orkestratör (Cemil) bilgisayarında Flutter yok; PR'ların yeşil olup olmadığı buradan görülür.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      # info seviyesi (ör. deprecated) PR'ı düşürmez; warning ve error düşürür.
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test

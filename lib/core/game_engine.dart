@@ -1,4 +1,4 @@
-// Sahibi: AÇIK GÖREV (motor) — Issue #1. Saf Dart, Flutter'a bağımlı değil — test/game_engine_test.dart ile doğrulanır.
+// Sahibi: SAHİPSİZ (motor) — Issue #1. Saf Dart, Flutter'a bağımlı değil — test/game_engine_test.dart ile doğrulanır.
 import 'models.dart';
 
 /// Kurallar:
