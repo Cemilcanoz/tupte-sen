@@ -9,16 +9,29 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 | Kişi | Rol / modül | Klasörler | Dal |
 |---|---|---|---|
 | **Cemil** | **Orkestratör**: görev dağıtımı, PR inceleme ve birleştirme, telefonda test, karar | `ORKESTRA.md`, `TASKS.md` | `main` (yalnız merge) |
-| **AÇIK GÖREV** | Oyun motoru + oyun tahtası (Issue #1) — ilk boşa çıkan üstlenir | `lib/core/game_engine.dart`, `lib/game/`, `test/game_engine_test.dart` | `feat/motor` |
+| **SAHİPSİZ** | Oyun motoru + oyun tahtası (Issue #1) — ilk boşa çıkan üstlenir | `lib/core/game_engine.dart`, `lib/game/`, `test/game_engine_test.dart` | `feat/motor` |
 | Samet Tanay | Seviye üretici + seviye seçme + ilerleme | `lib/levels/`, `test/level_*` | `feat/seviyeler` |
-| Mehmet Ali Uçak | Foto modu + ayarlar + mağaza görselleri | `lib/photos/`, `store/`, `test/photo_*` | `feat/foto` |
+| Mehmet Ali Uçak | Foto modu + ayarlar | `lib/photos/`, `test/photo_*` | `feat/foto` |
+| **SAHİPSİZ** | Diğer kod ve medya görevleri — Issues'ta `sahipsiz` etiketi | Issue'da yazan dosyalar | `gorev/<no>-ad` |
 | Serdar Korkmaz | Play Console + gizlilik + imza + testçiler | `docs/`, `release/`, `android/` imza ayarları | `feat/yayin` |
 
 **Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `lib/core/models.dart`, `lib/core/ball_skin.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
 
-**Açık görevi üstlenme kuralı:** GitHub'da Issue #1'e "ben alıyorum" yaz ve kendini assignee yap. Assignee'si olan göreve başkası dokunmaz. Motor tek kişiye fazlaysa iki parçaya bölünür: `GameEngine` + test (saf Dart) ve `GameScreen` (çizim) — ikinci parça Issue #2.
+**Sahipsiz görevi üstlenme kuralı:** GitHub'da Issue #1'e "ben alıyorum" yaz ve kendini assignee yap. Assignee'si olan göreve başkası dokunmaz. Motor tek kişiye fazlaysa iki parçaya bölünür: `GameEngine` + test (saf Dart) ve `GameScreen` (çizim) — ikinci parça Issue #2.
 
 **Başkasının klasörüne dokunma.** İhtiyacın varsa PR açıklamasına yaz ya da sahibine söyle.
+
+## Tasarım (serbest, kural değil)
+- Katı bir stil yok. Başlangıç: sade **açık (beyaz)** ve **koyu** tema, kullanıcı Ayarlar'dan *Açık / Koyu / Sistem* seçer (`lib/core/app_theme.dart`).
+- Tek şart: yaptığın ekran **iki temada da okunur** olsun; renkleri elle yazma, `Theme.of(context).colorScheme` ve `AppTheme` kullan.
+- Yeni görünüm fikri (tema paketi, top kaplaması, animasyon) = yeni Issue; beğenilirse isteğe bağlı seçenek olarak eklenir.
+
+## Paralel ajan kuralları (sahipsiz görevler)
+- Görevler GitHub Issues'ta. Etiketler: `sahipsiz` = kimse almadı · `medya` = görsel/ses/video/metin üretimi · `sonra` = kapalı test sırasında.
+- Bir görevi almak: Issue'ya yorum + kendini assignee yap. **Bir ajan = bir Issue = bir dal**: `gorev/<no>-kisa-ad`.
+- Ajan yalnız Issue'da yazan dosyalara dokunur; mümkünse **yeni dosya** açar. Ortak dosyaya (app.dart, pubspec.yaml, models.dart) eklemeyi en küçük haliyle yapar ve PR açıklamasında belirtir.
+- Bir kişi aynı anda birkaç ajan çalıştırabilir — dosyaları çakışmayan Issue'ları seç (Issue'daki "Dosyalar" satırına bak).
+- Medya görevlerinde ücretli üretim (Higgsfield vb.) öncesi Cemil'e maliyeti söyle, onay al. Kaynak + lisans ilgili README'ye yazılır.
 
 ## Akış
 0. **Serdar'ın `flutter create .` PR'ı `main`'e birleşmeden kimse dal açmaz** (`pubspec.lock` ve `android/` çakışmasın). Birleşince `git pull`, sonra:

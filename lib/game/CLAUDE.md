@@ -1,4 +1,4 @@
-# Modül: Oyun motoru + tahta — AÇIK GÖREV (Issue #1, dal: `feat/motor`)
+# Modül: Oyun motoru + tahta — SAHİPSİZ (Issue #1, dal: `feat/motor`)
 Sahibi: Issue #1'in assignee'si. Henüz yoksa önce Issue'yu üstlen, sonra başla.
 Klasörler: `lib/core/game_engine.dart`, `lib/game/`, `test/game_engine_test.dart`.
 

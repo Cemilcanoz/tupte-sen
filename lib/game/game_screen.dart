@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/game_engine.dart';
 import '../core/models.dart';
@@ -160,7 +161,7 @@ class _Tube extends StatelessWidget {
         ? scheme.primary
         : selected
             ? scheme.tertiary
-            : scheme.outline;
+            : AppTheme.tubeStroke(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -174,7 +175,7 @@ class _Tube extends StatelessWidget {
             height: capacity * (ballSize + 4) + pad * 2,
             padding: const EdgeInsets.all(pad),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: AppTheme.tubeFill(context),
               border: Border.all(color: border, width: selected || complete ? 3 : 2),
               borderRadius: BorderRadius.vertical(
                 top: const Radius.circular(4),
