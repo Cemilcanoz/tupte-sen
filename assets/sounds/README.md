@@ -12,5 +12,5 @@ Tarayıcıda dinlemek için: `dinle.html` dosyasını aç.
 | `tup_tamam.ogg` | Bir tüp tek renkle doldu |
 | `kazan.ogg` | Seviye bitti |
 
-Beğenilmezse: Higgsfield ile üretim (ses başı ~0,8 kredi, Cemil onaylar) ya da [Kenney](https://kenney.nl/assets?q=audio) CC0 paketleri. Yeni ses eklenirse kaynak + lisans buraya yazılır.
+**Karar (Cemil, 2 Aralık): bu sesler kullanılacak.** İleride değişirse: Higgsfield (Cemil onaylar) ya da [Kenney](https://kenney.nl/assets?q=audio) CC0 paketleri. Yeni ses eklenirse kaynak + lisans buraya yazılır.
 Ayarlarda ses aç/kapa olmalı; varsayılan açık.
