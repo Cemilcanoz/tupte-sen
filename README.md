@@ -6,7 +6,7 @@ Kendi fotoğraflarınla oynanan, çevrimdışı tüp sıralama bulmacası. Flutt
 ```bash
 git clone https://github.com/Cemilcanoz/tupte-sen.git
 cd tupte-sen
-# Android klasörü bir kez üretilir (Cemil yapıp commit'ler; sonra herkes pull eder):
+# Android klasörü bir kez üretilir (Serdar yapıp PR açar; sonra herkes pull eder):
 flutter create . --org io.github.cemilcanoz --project-name tupte_sen --platforms android
 flutter pub get
 flutter test
@@ -15,7 +15,7 @@ flutter run
 `flutter create .` mevcut `lib/` dosyalarının üstüne yazmaz, eksik Android dosyalarını ekler. Ortaya çıkan örnek `test/widget_test.dart` silinir.
 
 ## Kim ne yapıyor
-[`CLAUDE.md`](CLAUDE.md) (sahiplik tablosu) · [`TASKS.md`](TASKS.md) (bu geceki plan) · her modül klasöründe ayrı `CLAUDE.md`.
+[`CLAUDE.md`](CLAUDE.md) (sahiplik tablosu) · [`ORKESTRA.md`](ORKESTRA.md) (Cemil: koordinasyon) · [`TASKS.md`](TASKS.md) (bu geceki plan) · her modül klasöründe ayrı `CLAUDE.md`.
 
 ## Claude ile çalışma
 Repoyu açıp Claude'a şunu yaz:

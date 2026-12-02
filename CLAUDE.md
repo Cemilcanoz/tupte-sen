@@ -6,19 +6,25 @@ Bu repoda 4 kişi, her biri kendi Claude'uyla çalışıyor. Önce bu dosyayı, 
 Çevrimdışı tüp sıralama bulmacası (Flutter, yalnız Android). Toplar renk ya da kullanıcının seçtiği fotoğraf olabilir. Aynı renk/fotoğrafı aynı tüpe topla.
 
 ## Kimin neresi (sahiplik)
-| Kişi | Modül | Klasörler | Dal |
+| Kişi | Rol / modül | Klasörler | Dal |
 |---|---|---|---|
-| Cemil | Oyun motoru + tahta + entegrasyon | `lib/core/`, `lib/game/`, `lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `test/game_engine_test.dart` | `feat/motor` |
+| **Cemil** | **Orkestratör**: görev dağıtımı, PR inceleme ve birleştirme, telefonda test, karar | `ORKESTRA.md`, `TASKS.md` | `main` (yalnız merge) |
+| **AÇIK GÖREV** | Oyun motoru + oyun tahtası (Issue #1) — ilk boşa çıkan üstlenir | `lib/core/game_engine.dart`, `lib/game/`, `test/game_engine_test.dart` | `feat/motor` |
 | Samet Tanay | Seviye üretici + seviye seçme + ilerleme | `lib/levels/`, `test/level_*` | `feat/seviyeler` |
 | Mehmet Ali Uçak | Foto modu + ayarlar + mağaza görselleri | `lib/photos/`, `store/`, `test/photo_*` | `feat/foto` |
 | Serdar Korkmaz | Play Console + gizlilik + imza + testçiler | `docs/`, `release/`, `android/` imza ayarları | `feat/yayin` |
 
-**Başkasının klasörüne dokunma.** İhtiyacın varsa PR açıklamasına yaz ya da sahibine söyle. `lib/core/models.dart` ve `lib/core/ball_skin.dart` ortak sözleşmedir; değişiklik Cemil'in onayıyla olur.
+**Ortak dosyalar** (`lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `lib/core/models.dart`, `lib/core/ball_skin.dart`): herkes PR ile değiştirebilir, ama önce ekip grubuna yaz. Birleştirmeyi Cemil yapar.
+
+**Açık görevi üstlenme kuralı:** GitHub'da Issue #1'e "ben alıyorum" yaz ve kendini assignee yap. Assignee'si olan göreve başkası dokunmaz. Motor tek kişiye fazlaysa iki parçaya bölünür: `GameEngine` + test (saf Dart) ve `GameScreen` (çizim) — ikinci parça Issue #2.
+
+**Başkasının klasörüne dokunma.** İhtiyacın varsa PR açıklamasına yaz ya da sahibine söyle.
 
 ## Akış
 1. `git switch -c <dalın>` → küçük commit'ler → `git push` → `main`'e PR.
-2. PR'ları Cemil birleştirir. `main`'e doğrudan push yok.
+2. PR açıklamasında: ne yapıldı, nasıl denendi, kalan ne. Cemil (kendi Claude'uyla) inceler ve birleştirir. `main`'e doğrudan push yok.
 3. Her PR'dan önce: `flutter analyze` ve `flutter test` temiz olmalı.
+4. Takıldıysan 20 dakikadan fazla bekleme: ekip grubuna yaz, Cemil yeniden dağıtır.
 
 ## Play politikası — kesin kurallar (ihlal = red)
 - **İnternet yok:** release manifest'e `INTERNET` izni ekleme. Ağ kütüphanesi, analitik, Firebase, crash raporlama ekleme.

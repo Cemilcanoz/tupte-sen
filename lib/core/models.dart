@@ -1,4 +1,4 @@
-// Sahibi: Cemil. ORTAK SÖZLEŞME — değiştirmeden önce ekipte haber ver.
+// ORTAK SÖZLEŞME — değiştirmeden önce ekip grubuna yaz, orkestratör (Cemil) onaylar.
 
 /// Bir topun kimliği (0..n-1). Ekranda renk mi foto mu görüneceğine BallSkin karar verir.
 typedef ColorId = int;

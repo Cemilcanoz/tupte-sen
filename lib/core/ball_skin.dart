@@ -1,4 +1,4 @@
-// Sahibi: Cemil (arayüz + ColorSkin). PhotoSkin: Mehmet Ali, lib/photos/photo_skin.dart.
+// Ortak sözleşme (arayüz + ColorSkin). PhotoSkin: Mehmet Ali, lib/photos/photo_skin.dart.
 import 'package:flutter/material.dart';
 import 'models.dart';
 

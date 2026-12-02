@@ -1,4 +1,4 @@
-// Sahibi: Cemil. Motor bitince hepsi geçmeli: flutter test
+// Motor görevi. Motor bitince hepsi geçmeli: flutter test
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tupte_sen/core/game_engine.dart';
 import 'package:tupte_sen/core/models.dart';

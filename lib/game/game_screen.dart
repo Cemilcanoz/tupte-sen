@@ -1,4 +1,4 @@
-// Sahibi: Cemil. Tüpleri çizer, dokunmayla seç-bırak, geri al, kazanınca LevelProgress'e bildirir.
+// Sahibi: AÇIK GÖREV (motor) — Issue #1. Tüpleri çizer, dokunmayla seç-bırak, geri al, kazanınca LevelProgress'e bildirir.
 import 'package:flutter/material.dart';
 import '../core/ball_skin.dart';
 import '../core/models.dart';
@@ -11,7 +11,7 @@ class GameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(Cemil): tahta, seçim animasyonu, geri al, kazanma diyaloğu.
+    // TODO(motor): tahta, seçim animasyonu, geri al, kazanma diyaloğu.
     return Scaffold(
       appBar: AppBar(title: Text('Seviye ${level.number}')),
       body: const Center(child: Text('Oyun tahtası burada olacak')),

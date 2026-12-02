@@ -1,4 +1,4 @@
-// Sahibi: Cemil. Saf Dart, Flutter'a bağımlı değil — test/game_engine_test.dart ile doğrulanır.
+// Sahibi: AÇIK GÖREV (motor) — Issue #1. Saf Dart, Flutter'a bağımlı değil — test/game_engine_test.dart ile doğrulanır.
 import 'models.dart';
 
 /// Kurallar:
@@ -15,12 +15,12 @@ class GameEngine {
   final List<List<ColorId>> tubes;
   final List<Move> history = [];
 
-  bool canMove(int from, int to) => throw UnimplementedError('Cemil');
+  bool canMove(int from, int to) => throw UnimplementedError('motor görevi');
 
   /// Geçerliyse taşır, history'e ekler ve true döner.
-  bool move(int from, int to) => throw UnimplementedError('Cemil');
+  bool move(int from, int to) => throw UnimplementedError('motor görevi');
 
-  bool undo() => throw UnimplementedError('Cemil');
+  bool undo() => throw UnimplementedError('motor görevi');
 
-  bool get isSolved => throw UnimplementedError('Cemil');
+  bool get isSolved => throw UnimplementedError('motor görevi');
 }

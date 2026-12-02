@@ -7,14 +7,21 @@ Görevi bitirince kutuyu işaretle (kendi dalında, PR ile).
 
 ## Saat 0–1 · Başlangıç (herkes)
 - [ ] Herkes Flutter kurar (`flutter doctor` temiz), repoyu klonlar, kendi dalını açar.
-- [ ] Cemil: `flutter create .` ile Android klasörünü üretip `main`'e commit'ler, herkes pull eder.
+- [ ] Serdar: `flutter create .` ile Android klasörünü üretip PR açar; Cemil birleştirir, herkes pull eder.
+- [ ] Cemil: GitHub Issues'ı kontrol eder, motor görevine (Issue #1) sahip bulunana kadar takip eder.
 - [ ] Serdar: Play Console'da uygulamayı oluşturur ("Tüpte Sen", oyun, ücretsiz). Testçi listesini toplamaya başlar.
 
-## Cemil · Motor + tahta
+## Cemil · Orkestratör
+- [ ] Ekip grubunu kur, herkese repo linki + README'deki Claude cümlesini gönder
+- [ ] Her 1–1,5 saatte kısa durum turu: kim ne bitirdi, kim takıldı (bkz. `ORKESTRA.md`)
+- [ ] Gelen PR'ları Claude'la incele (`/code-review`), temizse birleştir
+- [ ] Birleşen her sürümü telefonda dene (Serdar'ın APK'sı ya da `flutter run`)
+- [ ] Testçi listesine 12+ kişi bulmada Serdar'a destek
+
+## AÇIK GÖREV · Motor + tahta (Issue #1 / #2) — ilk boşa çıkan alır
 - [ ] `GameEngine`: canMove, move, undo, isSolved → `flutter test` yeşil
 - [ ] `GameScreen`: tüpleri çiz, dokun-seç-bırak, taşıma animasyonu, geri al, yeniden başlat
 - [ ] Kazanınca diyalog → `LevelProgress.markCompleted` → sonraki seviye
-- [ ] Entegrasyon: diğer dalları birleştir, uçtan uca oyna
 
 ## Samet · Seviyeler
 - [ ] `LevelGenerator.generate(n)`: seed'li, deterministik; zorluk eğrisi

@@ -1,4 +1,4 @@
-// Sahibi: Cemil (entegrasyon). Diğer modüller buraya yalnız PR ile ekleme yapar.
+// Ortak dosya. Herkes PR ile ekleme yapabilir; birleştirmeyi orkestratör (Cemil) yapar.
 import 'package:flutter/material.dart';
 import 'levels/level_select_screen.dart';
 
