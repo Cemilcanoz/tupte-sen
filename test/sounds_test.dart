@@ -180,7 +180,7 @@ void main() {
     });
 
     testWidgets(
-      'tüp tamamlanınca tupTamam çalar, kazan sesi GameScreen içinde çalınmaz',
+      'tüp tamamlanınca tupTamam çalar, kazan sesi yalnız WinOverlay'den bir kez',
       (tester) async {
         final played = capturePlayedSounds();
 
@@ -204,9 +204,9 @@ void main() {
         await tester.tap(tube(1));
         await tester.pumpAndSettle();
 
-        expect(find.text('Tebrikler!'), findsOneWidget);
-        expect(played, [GameSound.secim, GameSound.tupTamam]);
-        expect(played, isNot(contains(GameSound.kazan)));
+        // #40: kazanınca WinOverlay açılır; kazan sesini GameScreen değil WinOverlay çalar (tek kez).
+        expect(find.text('Harika!'), findsOneWidget);
+        expect(played, [GameSound.secim, GameSound.tupTamam, GameSound.kazan]);
       },
     );
 
