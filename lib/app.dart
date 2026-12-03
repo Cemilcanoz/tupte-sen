@@ -1,7 +1,7 @@
 // Ortak dosya. Herkes PR ile ekleme yapabilir; birleştirmeyi orkestratör (Cemil) yapar.
 import 'package:flutter/material.dart';
 import 'core/app_theme.dart';
-import 'levels/level_select_screen.dart';
+import 'onboarding/onboarding_gate.dart';
 
 class TupteSenApp extends StatelessWidget {
   const TupteSenApp({super.key});
@@ -16,7 +16,7 @@ class TupteSenApp extends StatelessWidget {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: mode,
-        home: const LevelSelectScreen(),
+        home: const OnboardingGate(),
       ),
     );
   }
