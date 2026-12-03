@@ -180,7 +180,7 @@ void main() {
     });
 
     testWidgets(
-      'tüp tamamlanınca tupTamam çalar, kazan sesi yalnız WinOverlay'den bir kez',
+      'tüp tamamlanınca tupTamam çalar, kazan sesini yalnız WinOverlay bir kez çalar',
       (tester) async {
         final played = capturePlayedSounds();
 
