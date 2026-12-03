@@ -223,7 +223,11 @@ class _LevelTile extends StatelessWidget {
     return Semantics(
       button: isUnlocked,
       enabled: isUnlocked,
-      label: isUnlocked ? 'Seviye $levelNumber' : 'Kilitli seviye $levelNumber',
+      label: !isUnlocked
+          ? 'Kilitli seviye $levelNumber'
+          : isCurrent
+              ? 'Seviye $levelNumber, sıradaki'
+              : 'Seviye $levelNumber',
       child: Material(
         color: bgColor,
         shape: RoundedRectangleBorder(
@@ -237,17 +241,19 @@ class _LevelTile extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: Center(
-              child: isUnlocked
-                  ? Text(
-                      '$levelNumber',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: fgColor,
-                        fontWeight:
-                            isCurrent ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    )
-                  : Icon(Icons.lock_outline, size: 20, color: fgColor),
+            child: ExcludeSemantics(
+              child: Center(
+                child: isUnlocked
+                    ? Text(
+                        '$levelNumber',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: fgColor,
+                          fontWeight:
+                              isCurrent ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      )
+                    : Icon(Icons.lock_outline, size: 20, color: fgColor),
+              ),
             ),
           ),
         ),

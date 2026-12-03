@@ -20,8 +20,11 @@ class StuckBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
+      duration:
+          disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
       curve: Curves.easeOut,
       child: !visible
           ? const SizedBox(width: double.infinity)
@@ -32,18 +35,48 @@ class StuckBanner extends StatelessWidget {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  child: Row(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      Icon(Icons.info_outline, color: scheme.onSecondaryContainer),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Hamle kalmadı — geri al ya da yeniden başla',
-                          style: TextStyle(color: scheme.onSecondaryContainer),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              'Hamle kalmadı — geri al ya da yeniden başla',
+                              style:
+                                  TextStyle(color: scheme.onSecondaryContainer),
+                            ),
+                          ),
+                        ],
                       ),
-                      TextButton(onPressed: onUndo, child: const Text('Geri al')),
-                      TextButton(onPressed: onRestart, child: const Text('Baştan')),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: onUndo,
+                            child: const Text('Geri al'),
+                          ),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: onRestart,
+                            child: const Text('Baştan'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

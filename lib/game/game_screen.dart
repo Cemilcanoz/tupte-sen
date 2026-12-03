@@ -162,6 +162,7 @@ class _GameScreenState extends State<GameScreen> {
                   for (var i = 0; i < n; i++)
                     _Tube(
                       key: ValueKey('tube-$i'),
+                      index: i,
                       balls: _engine.tubes[i],
                       capacity: _engine.capacity,
                       ballSize: ball,
@@ -183,6 +184,7 @@ class _GameScreenState extends State<GameScreen> {
 class _Tube extends StatelessWidget {
   const _Tube({
     super.key,
+    required this.index,
     required this.balls,
     required this.capacity,
     required this.ballSize,
@@ -192,6 +194,22 @@ class _Tube extends StatelessWidget {
     required this.onTap,
   });
 
+  static const _colorNames = <String>[
+    'kırmızı',
+    'mavi',
+    'yeşil',
+    'sarı',
+    'mor',
+    'turuncu',
+    'camgöbeği',
+    'pembe',
+    'kahverengi',
+    'gri',
+    'açık yeşil',
+    'lacivert',
+  ];
+
+  final int index;
   final List<ColorId> balls;
   final int capacity;
   final double ballSize;
@@ -200,9 +218,25 @@ class _Tube extends StatelessWidget {
   final bool complete;
   final VoidCallback onTap;
 
+  String _semanticLabel() {
+    final number = index + 1;
+    final parts = <String>['$number. tüp'];
+    if (balls.isEmpty) {
+      parts.add('boş');
+    } else {
+      final topColor = _colorNames[balls.last % _colorNames.length];
+      parts.add('${balls.length} top');
+      parts.add('en üst $topColor');
+    }
+    if (selected) parts.add('seçili');
+    if (complete) parts.add('tamamlandı');
+    return parts.join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     const pad = 6.0;
     final lift = ballSize + 4;
     final border = complete
@@ -210,48 +244,69 @@ class _Tube extends StatelessWidget {
         : selected
             ? scheme.tertiary
             : AppTheme.tubeStroke(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Seçilince en üst top tüpün üstüne kalkar.
-          SizedBox(height: lift),
-          Container(
-            width: ballSize + pad * 2,
-            height: capacity * (ballSize + 4) + pad * 2,
-            padding: const EdgeInsets.all(pad),
-            decoration: BoxDecoration(
-              color: AppTheme.tubeFill(context),
-              border: Border.all(
-                  color: border, width: selected || complete ? 3 : 2),
-              borderRadius: BorderRadius.vertical(
-                top: const Radius.circular(4),
-                bottom: Radius.circular(ballSize / 2 + pad),
-              ),
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
+    final bottomRadius = Radius.circular(ballSize / 2 + pad);
+
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: _semanticLabel(),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.vertical(
+            top: const Radius.circular(8),
+            bottom: bottomRadius,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                for (var j = 0; j < balls.length; j++)
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 150),
-                    curve: Curves.easeOut,
-                    left: 0,
-                    bottom: selected && j == balls.length - 1
-                        ? capacity * (ballSize + 4) + pad
-                        : j * (ballSize + 4),
-                    child: SizedBox(
-                      width: ballSize,
-                      height: ballSize,
-                      child: skin.buildBall(balls[j], ballSize),
+                // Seçilince en üst top tüpün üstüne kalkar.
+                SizedBox(height: lift),
+                ExcludeSemantics(
+                  child: Container(
+                    width: ballSize + pad * 2,
+                    height: capacity * (ballSize + 4) + pad * 2,
+                    padding: const EdgeInsets.all(pad),
+                    decoration: BoxDecoration(
+                      color: AppTheme.tubeFill(context),
+                      border: Border.all(
+                          color: border, width: selected || complete ? 3 : 2),
+                      borderRadius: BorderRadius.vertical(
+                        top: const Radius.circular(4),
+                        bottom: bottomRadius,
+                      ),
+                    ),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (var j = 0; j < balls.length; j++)
+                          AnimatedPositioned(
+                            duration: disableAnimations
+                                ? Duration.zero
+                                : const Duration(milliseconds: 150),
+                            curve: Curves.easeOut,
+                            left: 0,
+                            bottom: selected && j == balls.length - 1
+                                ? capacity * (ballSize + 4) + pad
+                                : j * (ballSize + 4),
+                            child: SizedBox(
+                              width: ballSize,
+                              height: ballSize,
+                              child: skin.buildBall(balls[j], ballSize),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
