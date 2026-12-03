@@ -1,12 +1,242 @@
-// Sahibi: Samet. Ana ekran: seviye ızgarası, kilitli/açık durumları, ayarlar düğmesi.
+// Sahibi: Samet. Ana ekran: foto modu kartı, seviye ızgarası, kilitli/açık durumları ve ayarlar.
 import 'package:flutter/material.dart';
 
-class LevelSelectScreen extends StatelessWidget {
+import '../game/game_screen.dart';
+import '../photos/photo_service.dart';
+import '../photos/settings_screen.dart';
+import 'level_generator.dart';
+import 'level_progress.dart';
+
+class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
 
   @override
+  State<LevelSelectScreen> createState() => _LevelSelectScreenState();
+}
+
+class _LevelSelectScreenState extends State<LevelSelectScreen> {
+  static const int _lockedPreviewCount = 30;
+
+  final _generator = LevelGenerator();
+  final _progress = LevelProgress();
+  final _photoService = PhotoService();
+
+  int _highestUnlocked = 1;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    final highest = await _progress.highestUnlocked();
+    if (!mounted) return;
+    setState(() => _highestUnlocked = highest);
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    );
+  }
+
+  Future<void> _openLevel(int n) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final lvl = _generator.generate(n);
+      final skin = await _photoService.activeSkin();
+      if (!mounted) return;
+      final won = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => GameScreen(level: lvl, skin: skin)),
+      );
+      if (won == true) {
+        await _progress.markCompleted(n);
+        final highest = await _progress.highestUnlocked();
+        if (!mounted) return;
+        setState(() => _highestUnlocked = highest);
+      }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // TODO(Samet): seviye ızgarası → GameScreen(level: LevelGenerator().generate(n), skin: ...)
-    return const Scaffold(body: Center(child: Text('Tüpte Sen')));
+    final totalShown = _highestUnlocked + _lockedPreviewCount;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tüpte Sen'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Ayarlar',
+            onPressed: _openSettings,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: _PhotoModeCard(onTap: _openSettings),
+            ),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 76,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                ),
+                itemCount: totalShown,
+                itemBuilder: (context, index) {
+                  final levelNumber = index + 1;
+                  final isUnlocked = levelNumber <= _highestUnlocked;
+                  final isCurrent = levelNumber == _highestUnlocked;
+                  return _LevelTile(
+                    key: ValueKey('level-$levelNumber'),
+                    levelNumber: levelNumber,
+                    isUnlocked: isUnlocked,
+                    isCurrent: isCurrent,
+                    onTap: isUnlocked ? () => _openLevel(levelNumber) : null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoModeCard extends StatelessWidget {
+  const _PhotoModeCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Material(
+      color: scheme.primaryContainer,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '📸 Kendi fotoğraflarınla oyna',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Toplar senin fotoğrafların olsun',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color:
+                              scheme.onPrimaryContainer.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right, color: scheme.onPrimaryContainer),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LevelTile extends StatelessWidget {
+  const _LevelTile({
+    super.key,
+    required this.levelNumber,
+    required this.isUnlocked,
+    required this.isCurrent,
+    required this.onTap,
+  });
+
+  final int levelNumber;
+  final bool isUnlocked;
+  final bool isCurrent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    final Color bgColor;
+    final Color fgColor;
+    if (!isUnlocked) {
+      bgColor = scheme.onSurface.withValues(alpha: 0.06);
+      fgColor = scheme.onSurface.withValues(alpha: 0.38);
+    } else if (isCurrent) {
+      bgColor = scheme.primaryContainer;
+      fgColor = scheme.onPrimaryContainer;
+    } else {
+      bgColor = scheme.secondaryContainer;
+      fgColor = scheme.onSecondaryContainer;
+    }
+
+    return Semantics(
+      button: isUnlocked,
+      enabled: isUnlocked,
+      label: isUnlocked ? 'Seviye $levelNumber' : 'Kilitli seviye $levelNumber',
+      child: Material(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: isCurrent
+              ? BorderSide(color: scheme.primary, width: 2)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(
+              child: isUnlocked
+                  ? Text(
+                      '$levelNumber',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: fgColor,
+                        fontWeight:
+                            isCurrent ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    )
+                  : Icon(Icons.lock_outline, size: 20, color: fgColor),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
