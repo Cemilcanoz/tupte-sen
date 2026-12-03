@@ -1,0 +1,89 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Tüpte Sen",
+
+  "onboardingSkip": "Atla",
+  "onboardingNext": "İleri",
+  "onboardingStart": "Başla",
+  "onboardingPageIndicator": "Sayfa {current} / {total}",
+  "@onboardingPageIndicator": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "onboardingCard1Title": "Dokun, seç",
+  "onboardingCard1Subtitle": "Bir tüpe dokunup en üstteki topu seç.",
+  "onboardingCard2Title": "Başka tüpe bırak",
+  "onboardingCard2Subtitle": "Aynı renkli topun üstüne ya da boş tüpe bırak.",
+  "onboardingCard3Title": "Kendi fotoğraflarınla oyna",
+  "onboardingCard3Subtitle": "Toplar senin fotoğrafların olabilir; fotoğraflar yalnızca cihazında kalır, telefondan çıkmaz.",
+
+  "settingsTitle": "Ayarlar",
+  "photoModeTitle": "📸 Kendi fotoğraflarınla oyna",
+  "photoModeSubtitle": "Toplar senin fotoğrafların olsun",
+  "levelLabel": "Seviye {number}",
+  "@levelLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "lockedLevelLabel": "Kilitli seviye {number}",
+  "@lockedLevelLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+
+  "undoTooltip": "Geri al",
+  "restartTooltip": "Yeniden başlat",
+  "stuckMessage": "Hamle kalmadı — geri al ya da yeniden başla",
+  "stuckUndo": "Geri al",
+  "stuckRestart": "Baştan",
+
+  "winTitle": "Harika!",
+  "winStarsSemantics": "{stars} / 3 yıldız",
+  "@winStarsSemantics": {
+    "placeholders": {
+      "stars": { "type": "int" }
+    }
+  },
+  "winMoves": "{count} hamle",
+  "@winMoves": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "winNextLevel": "Sonraki seviye",
+  "winReplay": "Tekrar oyna",
+
+  "settingsPhotoSlot": "Foto modu",
+  "settingsComingSoon": "yakında",
+
+  "themeTitle": "Tema",
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "themeSystem": "Sistem",
+
+  "soundTitle": "Ses",
+  "soundSubtitle": "Hamle sesleri",
+
+  "hapticsTitle": "Titreşim",
+  "hapticsSubtitle": "Dokunuşlarda hafif geri bildirim",
+
+  "aboutTitle": "Gizlilik ve hakkında",
+  "aboutSubtitle": "Gizlilik özeti ve açık kaynak lisansları",
+  "aboutVersion": "Sürüm {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "aboutPrivacyBullets": "• Veri toplamıyoruz; kişisel bilgi veya kullanım istatistiği saklanmaz ve paylaşılmaz.\n• İnternet, reklam, analitik ve hesap yoktur; oyun ilerlemeniz yalnız cihazınızda kalır.\n• Fotoğraflar cihazdan çıkmaz; sistem seçicisiyle alınır, yalnız uygulama klasöründe tutulur ve ayarlardan silinebilir.",
+  "aboutPrivacyPolicyLabel": "Gizlilik politikası",
+  "aboutCopyLink": "Bağlantıyı kopyala",
+  "aboutLinkCopied": "Gizlilik bağlantısı panoya kopyalandı.",
+  "aboutLicenses": "Açık kaynak lisansları",
+  "aboutSoundLicense": "Sesler: Kod ile sentezlendi (ffmpeg aevalsrc) — dış kaynak yok, lisans CC0 / ekip malı.",
+  "closeButton": "Kapat"
+}

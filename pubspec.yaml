@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   image_picker: ^1.1.2        # Android 13+ sistem Photo Picker'ı kullanır, depolama izni istemez
   path_provider: ^2.1.4       # seçilen fotoğrafların uygulama içi kopyası
   shared_preferences: ^2.3.2  # ilerleme ve ayarlar (yalnız cihazda)
@@ -21,6 +24,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/sounds/secim.ogg
     - assets/sounds/birak.ogg

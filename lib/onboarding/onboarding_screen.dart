@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/models.dart';
+import '../l10n/l10n.dart';
 import '../levels/level_select_screen.dart';
 
 /// İlk açılış ekranının tamamlandığını tutan SharedPreferences anahtarı.
@@ -21,28 +22,27 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _cards = <_OnboardingCardData>[
-    _OnboardingCardData(
-      title: 'Dokun, seç',
-      subtitle: 'Bir tüpe dokunup en üstteki topu seç.',
-      step: 0,
-    ),
-    _OnboardingCardData(
-      title: 'Başka tüpe bırak',
-      subtitle: 'Aynı renkli topun üstüne ya da boş tüpe bırak.',
-      step: 1,
-    ),
-    _OnboardingCardData(
-      title: 'Kendi fotoğraflarınla oyna',
-      subtitle:
-          'Toplar senin fotoğrafların olabilir; fotoğraflar yalnızca cihazında kalır, telefondan çıkmaz.',
-      step: 2,
-    ),
-  ];
-
   final PageController _pageController = PageController();
   int _currentPage = 0;
   bool _finishing = false;
+
+  static List<_OnboardingCardData> _buildCards(AppLocalizations l10n) => [
+        _OnboardingCardData(
+          title: l10n.onboardingCard1Title,
+          subtitle: l10n.onboardingCard1Subtitle,
+          step: 0,
+        ),
+        _OnboardingCardData(
+          title: l10n.onboardingCard2Title,
+          subtitle: l10n.onboardingCard2Subtitle,
+          step: 1,
+        ),
+        _OnboardingCardData(
+          title: l10n.onboardingCard3Title,
+          subtitle: l10n.onboardingCard3Subtitle,
+          step: 2,
+        ),
+      ];
 
   @override
   void dispose() {
@@ -61,9 +61,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  void _nextPage(bool disableAnimations) {
+  void _nextPage(bool disableAnimations, int totalCards) {
     final target = _currentPage + 1;
-    if (target >= _cards.length) return;
+    if (target >= totalCards) return;
     if (disableAnimations) {
       _pageController.jumpToPage(target);
     } else {
@@ -78,8 +78,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final cards = _buildCards(l10n);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isLastPage = _currentPage == _cards.length - 1;
+    final isLastPage = _currentPage == cards.length - 1;
 
     return Scaffold(
       body: SafeArea(
@@ -97,17 +99,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     foregroundColor: scheme.onSurfaceVariant,
                   ),
                   onPressed: _finish,
-                  child: const Text('Atla'),
+                  child: Text(l10n.onboardingSkip),
                 ),
               ),
             ),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _cards.length,
+                itemCount: cards.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemBuilder: (context, index) {
-                  final card = _cards[index];
+                  final card = cards[index];
                   return _OnboardingPage(
                     data: card,
                     skin: card.step == 2
@@ -124,11 +126,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(
-                    label: 'Sayfa ${_currentPage + 1} / ${_cards.length}',
+                    label: l10n.onboardingPageIndicator(
+                      _currentPage + 1,
+                      cards.length,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        for (var i = 0; i < _cards.length; i++)
+                        for (var i = 0; i < cards.length; i++)
                           AnimatedContainer(
                             key: ValueKey('onboarding-dot-$i'),
                             duration: disableAnimations
@@ -162,8 +167,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         onPressed: isLastPage
                             ? _finish
-                            : () => _nextPage(disableAnimations),
-                        child: Text(isLastPage ? 'Başla' : 'İleri'),
+                            : () => _nextPage(disableAnimations, cards.length),
+                        child: Text(
+                          isLastPage ? l10n.onboardingStart : l10n.onboardingNext,
+                        ),
                       ),
                     ),
                   ),

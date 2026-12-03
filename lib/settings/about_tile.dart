@@ -6,6 +6,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/l10n.dart';
 
 bool _extraLicensesRegistered = false;
 
@@ -35,11 +36,12 @@ class AboutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListTile(
       minTileHeight: 56,
       leading: const Icon(Icons.shield_outlined),
-      title: const Text('Gizlilik ve hakkında'),
-      subtitle: const Text('Gizlilik özeti ve açık kaynak lisansları'),
+      title: Text(l10n.aboutTitle),
+      subtitle: Text(l10n.aboutSubtitle),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _showAboutDialog(context),
     );
@@ -92,17 +94,17 @@ class _AboutPrivacyDialog extends StatelessWidget {
   final ScaffoldMessengerState? messenger;
   final bool disableAnimations;
 
-  Future<void> _copyPrivacyUrl() async {
+  Future<void> _copyPrivacyUrl(String copiedMessage) async {
     await Clipboard.setData(
       const ClipboardData(text: AboutTile.privacyPolicyUrl),
     );
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Gizlilik bağlantısı panoya kopyalandı.'),
+        SnackBar(
+          content: Text(copiedMessage),
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
         ),
         snackBarAnimationStyle: disableAnimations
             ? AnimationStyle.noAnimation
@@ -118,6 +120,7 @@ class _AboutPrivacyDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final l10n = context.l10n;
 
     return AlertDialog(
       scrollable: true,
@@ -131,9 +134,9 @@ class _AboutPrivacyDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(AboutTile.appName, style: textTheme.titleLarge),
+                Text(l10n.appTitle, style: textTheme.titleLarge),
                 Text(
-                  'Sürüm ${AboutTile.appVersion}',
+                  l10n.aboutVersion(AboutTile.appVersion),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -150,9 +153,7 @@ class _AboutPrivacyDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '• Veri toplamıyoruz; kişisel bilgi veya kullanım istatistiği saklanmaz ve paylaşılmaz.\n'
-              '• İnternet, reklam, analitik ve hesap yoktur; oyun ilerlemeniz yalnız cihazınızda kalır.\n'
-              '• Fotoğraflar cihazdan çıkmaz; sistem seçicisiyle alınır, yalnız uygulama klasöründe tutulur ve ayarlardan silinebilir.',
+              l10n.aboutPrivacyBullets,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurface,
                 height: 1.4,
@@ -172,7 +173,7 @@ class _AboutPrivacyDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Gizlilik politikası',
+                    l10n.aboutPrivacyPolicyLabel,
                     style: textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -192,9 +193,9 @@ class _AboutPrivacyDialog extends StatelessWidget {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              onPressed: _copyPrivacyUrl,
+              onPressed: () => _copyPrivacyUrl(l10n.aboutLinkCopied),
               icon: const Icon(Icons.copy_outlined, size: 18),
-              label: const Text('Bağlantıyı kopyala'),
+              label: Text(l10n.aboutCopyLink),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -205,16 +206,16 @@ class _AboutPrivacyDialog extends StatelessWidget {
                 registerExtraLicenses();
                 showLicensePage(
                   context: context,
-                  applicationName: AboutTile.appName,
+                  applicationName: l10n.appTitle,
                   applicationVersion: AboutTile.appVersion,
                 );
               },
               icon: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('Açık kaynak lisansları'),
+              label: Text(l10n.aboutLicenses),
             ),
             const SizedBox(height: 10),
             Text(
-              'Sesler: Kod ile sentezlendi (ffmpeg aevalsrc) — dış kaynak yok, lisans CC0 / ekip malı.',
+              l10n.aboutSoundLicense,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -229,7 +230,7 @@ class _AboutPrivacyDialog extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Kapat'),
+          child: Text(l10n.closeButton),
         ),
       ],
     );

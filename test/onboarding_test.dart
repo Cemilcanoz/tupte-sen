@@ -13,8 +13,14 @@ void main() {
     AppTheme.mode.value = ThemeMode.system;
   });
 
+  void useTurkishLocale(WidgetTester tester) {
+    tester.platformDispatcher.localesTestValue = const [Locale('tr', 'TR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  }
+
   testWidgets('ilk açılışta yüklenirken boş Scaffold, sonra onboarding görünür',
       (tester) async {
+    useTurkishLocale(tester);
     await tester.pumpWidget(const TupteSenApp());
     // Tercih okunana kadar boş Scaffold gösterilir.
     expect(find.byType(Scaffold), findsOneWidget);
@@ -29,6 +35,7 @@ void main() {
 
   testWidgets('Atla ana ekrana yönlendirir ve onboarding_done = true yazar',
       (tester) async {
+    useTurkishLocale(tester);
     await tester.pumpWidget(const TupteSenApp());
     await tester.pumpAndSettle();
 
@@ -43,6 +50,7 @@ void main() {
   });
 
   testWidgets('ikinci açılışta doğrudan ana ekran açılır', (tester) async {
+    useTurkishLocale(tester);
     // İlk açılışta Atla ile tamamla.
     await tester.pumpWidget(const TupteSenApp(key: ValueKey('launch-1')));
     await tester.pumpAndSettle();
@@ -59,6 +67,7 @@ void main() {
 
   testWidgets('3 sayfa kaydırılabilir ve son sayfada Başla ile tamamlanır',
       (tester) async {
+    useTurkishLocale(tester);
     await tester.pumpWidget(const TupteSenApp());
     await tester.pumpAndSettle();
 
@@ -98,6 +107,7 @@ void main() {
   testWidgets(
       'koyu temada, animasyon kapalıyken ve dokunma alanları >= 48 dp çalışır',
       (tester) async {
+    useTurkishLocale(tester);
     AppTheme.mode.value = ThemeMode.dark;
     await tester.pumpWidget(
       const MediaQuery(
