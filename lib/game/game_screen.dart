@@ -1,5 +1,5 @@
 // Sahibi: Serdar (Issue #2). Tüpleri çizer, dokunmayla seç-bırak, geri al, yeniden başlat.
-// SÖZLEŞME: kazanınca [onSolved] bir kez çağrılır (ilerleme kaydı için); "Sonraki seviye" → Navigator.pop(context, true).
+// SÖZLEŞME: her çözüşte [onSolved] çağrılır (ilerleme kaydı için; Tekrar oyna sonrası yine); "Sonraki seviye" → Navigator.pop(context, true).
 // lib/levels/ import ETME — ilerlemeyi LevelSelectScreen kaydeder.
 import 'dart:math' as math;
 
@@ -21,7 +21,7 @@ class GameScreen extends StatefulWidget {
   final Level level;
   final BallSkin skin;
 
-  /// Seviye çözülünce bir kez çağrılır (#40). Oyuncu kazanma ekranından geri tuşuyla
+  /// Seviye her çözüldüğünde çağrılır (#40). Oyuncu kazanma ekranından geri tuşuyla
   /// çıksa bile ilerleme kaydedilsin diye pop'u beklemez.
   final VoidCallback? onSolved;
 
@@ -33,6 +33,7 @@ class _GameScreenState extends State<GameScreen> {
   late GameEngine _engine;
   int? _selected;
   bool _won = false;
+  bool _closing = false;
 
   @override
   void initState() {
@@ -85,6 +86,13 @@ class _GameScreenState extends State<GameScreen> {
     widget.onSolved?.call();
   }
 
+  /// "Sonraki seviye": çift dokunuşta ikinci pop seviye ekranını kapatmasın.
+  void _next() {
+    if (_closing || !mounted) return;
+    _closing = true;
+    Navigator.pop(context, true);
+  }
+
   int get _stars => starsFor(math.max(1, _engine.history.length), widget.level.colorCount);
 
   @override
@@ -100,8 +108,10 @@ class _GameScreenState extends State<GameScreen> {
               child: WinOverlay(
                 stars: _stars,
                 moves: _engine.history.length,
-                onNext: () => Navigator.pop(context, true),
-                onReplay: _restart,
+                onNext: _next,
+                onReplay: () {
+                  if (!_closing) _restart();
+                },
               ),
             ),
           ),

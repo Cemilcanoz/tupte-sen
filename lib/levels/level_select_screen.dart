@@ -51,6 +51,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       var current = n;
       while (true) {
         final number = current;
+        Future<void>? solvedWrite;
         final lvl = _generator.generate(number);
         final skin = await _photoService.activeSkin();
         if (!mounted) return;
@@ -61,10 +62,12 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               level: lvl,
               skin: skin,
               // Çözülünce hemen kaydet: oyuncu geri tuşuyla çıksa da kilit açılır.
-              onSolved: () => _progress.markCompleted(number),
+              onSolved: () => solvedWrite = _progress.markCompleted(number),
             ),
           ),
         );
+        // Kazanınca başlayan kaydın bitmesini bekle (geri tuşuyla çıkılsa da).
+        if (solvedWrite != null) await solvedWrite;
         if (won == true) await _progress.markCompleted(number);
         final highest = await _progress.highestUnlocked();
         if (!mounted) return;
