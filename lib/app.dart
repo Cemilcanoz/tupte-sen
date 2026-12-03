@@ -1,6 +1,7 @@
 // Ortak dosya. Herkes PR ile ekleme yapabilir; birleştirmeyi orkestratör (Cemil) yapar.
 import 'package:flutter/material.dart';
 import 'core/app_theme.dart';
+import 'core/system_ui.dart';
 import 'onboarding/onboarding_gate.dart';
 
 class TupteSenApp extends StatelessWidget {
@@ -16,6 +17,8 @@ class TupteSenApp extends StatelessWidget {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: mode,
+        // #38: durum/gezinme çubuğu ikonları açık/koyu temaya uysun.
+        builder: SystemUi.wrap,
         home: const OnboardingGate(),
       ),
     );
