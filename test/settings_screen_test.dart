@@ -26,8 +26,8 @@ void main() {
       expect(find.byType(SoundSwitch), findsOneWidget);
       expect(find.byType(HapticsSwitch), findsOneWidget);
       expect(find.byType(AboutTile), findsOneWidget);
-      // Yalnız foto modu yuvası (Mehmet Ali) hâlâ yer tutucu.
-      expect(find.text('yakında'), findsOneWidget);
+      expect(find.text('Kendi fotoğraflarınla oyna'), findsOneWidget);
+      expect(find.text('yakında'), findsNothing);
     });
   }
 }
