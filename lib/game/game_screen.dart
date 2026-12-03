@@ -10,6 +10,7 @@ import '../core/game_engine.dart';
 import '../core/haptics.dart';
 import '../core/models.dart';
 import '../core/sounds.dart';
+import 'ball_flight.dart';
 import 'hint.dart';
 import 'score.dart';
 import 'stuck_banner.dart';
@@ -37,6 +38,13 @@ class _GameScreenState extends State<GameScreen> {
   bool _closing = false;
   int _hints = kHintsPerLevel;
   Move? _hint;
+  final _boardStackKey = GlobalKey();
+  final _tubeKeys = <int, GlobalKey>{};
+  _FlightInfo? _flight;
+  int _flightId = 0;
+  double _ballSize = 40;
+
+  GlobalKey _tubeKey(int i) => _tubeKeys.putIfAbsent(i, GlobalKey.new);
 
   @override
   void initState() {
@@ -45,6 +53,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _restart() => setState(() {
+        _flight = null;
         _engine = GameEngine(widget.level);
         _selected = null;
         _won = false;
@@ -53,6 +62,7 @@ class _GameScreenState extends State<GameScreen> {
       });
 
   void _undo() => setState(() {
+        _flight = null;
         if (_engine.undo()) Sounds.instance.play(GameSound.geriAl);
         _selected = null;
         _hint = null;
@@ -60,20 +70,25 @@ class _GameScreenState extends State<GameScreen> {
 
   void _onHint() {
     if (_won || _hints <= 0) return;
+    final hadFlight = _flight != null;
     final move = findHint(
       _engine.tubes,
       _engine.capacity,
       lastMove: _engine.history.lastOrNull,
     );
-    if (move == null) return;
+    if (move == null) {
+      if (hadFlight) setState(() => _flight = null);
+      return;
+    }
     setState(() {
+      _flight = null;
       _hint = move;
       _hints--;
     });
   }
 
   void _onTubeTap(int i) {
-    if (_won) return;
+    if (_won || _flight != null) return;
     setState(() {
       final sel = _selected;
       if (sel == null) {
@@ -87,6 +102,18 @@ class _GameScreenState extends State<GameScreen> {
       } else if (_engine.move(sel, i)) {
         _selected = null;
         _hint = null;
+        _flight = _FlightInfo.tryCreate(
+          id: ++_flightId,
+          stackKey: _boardStackKey,
+          fromTubeKey: _tubeKey(sel),
+          toTubeKey: _tubeKey(i),
+          toTube: i,
+          color: _engine.tubes[i].last,
+          toSlot: _engine.tubes[i].length - 1,
+          toComplete: _engine.isTubeComplete(i),
+          capacity: _engine.capacity,
+          ballSize: _ballSize,
+        );
         Sounds.instance.play(
           _engine.isTubeComplete(i) ? GameSound.tupTamam : GameSound.birak,
         );
@@ -218,7 +245,8 @@ class _GameScreenState extends State<GameScreen> {
           final byWidth = (c.maxWidth - 32) / perRow - gap - 12;
           final byHeight = (c.maxHeight - 32) / rows / (_engine.capacity + 1.6);
           final ball = math.min(byWidth, byHeight).clamp(18.0, 56.0);
-          return Center(
+          _ballSize = ball;
+          final board = Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Wrap(
@@ -232,6 +260,7 @@ class _GameScreenState extends State<GameScreen> {
                       move: _hint,
                       child: _Tube(
                         key: ValueKey('tube-$i'),
+                        tubeKey: _tubeKey(i),
                         index: i,
                         balls: _engine.tubes[i],
                         capacity: _engine.capacity,
@@ -239,12 +268,22 @@ class _GameScreenState extends State<GameScreen> {
                         skin: widget.skin,
                         selected: _selected == i,
                         complete: _engine.isTubeComplete(i),
+                        hideTopBall: _flight?.toTube == i,
                         onTap: () => _onTubeTap(i),
                       ),
                     ),
                 ],
               ),
             ),
+          );
+          return _BoardFlightStack(
+            stackKey: _boardStackKey,
+            flight: _flight,
+            skin: widget.skin,
+            onFlightDone: (id) {
+              if (_flight?.id == id) setState(() => _flight = null);
+            },
+            child: board,
           );
         }),
       ),
@@ -255,6 +294,7 @@ class _GameScreenState extends State<GameScreen> {
 class _Tube extends StatelessWidget {
   const _Tube({
     super.key,
+    this.tubeKey,
     required this.index,
     required this.balls,
     required this.capacity,
@@ -262,6 +302,7 @@ class _Tube extends StatelessWidget {
     required this.skin,
     required this.selected,
     required this.complete,
+    this.hideTopBall = false,
     required this.onTap,
   });
 
@@ -280,6 +321,7 @@ class _Tube extends StatelessWidget {
     'lacivert',
   ];
 
+  final GlobalKey? tubeKey;
   final int index;
   final List<ColorId> balls;
   final int capacity;
@@ -287,6 +329,7 @@ class _Tube extends StatelessWidget {
   final BallSkin skin;
   final bool selected;
   final bool complete;
+  final bool hideTopBall;
   final VoidCallback onTap;
 
   String _semanticLabel() {
@@ -331,6 +374,7 @@ class _Tube extends StatelessWidget {
             bottom: bottomRadius,
           ),
           child: ConstrainedBox(
+            key: tubeKey,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -364,10 +408,14 @@ class _Tube extends StatelessWidget {
                             bottom: selected && j == balls.length - 1
                                 ? capacity * (ballSize + 4) + pad
                                 : j * (ballSize + 4),
-                            child: SizedBox(
-                              width: ballSize,
-                              height: ballSize,
-                              child: skin.buildBall(balls[j], ballSize),
+                            child: Opacity(
+                              opacity:
+                                  hideTopBall && j == balls.length - 1 ? 0 : 1,
+                              child: SizedBox(
+                                width: ballSize,
+                                height: ballSize,
+                                child: skin.buildBall(balls[j], ballSize),
+                              ),
                             ),
                           ),
                       ],
@@ -379,6 +427,142 @@ class _Tube extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Aktif top uçuşunun görsel verisi ve tüp içi konum hesabı (#55).
+class _FlightInfo {
+  const _FlightInfo({
+    required this.id,
+    required this.toTube,
+    required this.color,
+    required this.ballSize,
+    required this.from,
+    required this.to,
+  });
+
+  final int id;
+  final int toTube;
+  final ColorId color;
+  final double ballSize;
+  final Offset from;
+  final Offset to;
+
+  /// Tüp GlobalKey'lerinden Stack yerel koordinatlarında başlangıç ve varış noktalarını hesaplar.
+  static _FlightInfo? tryCreate({
+    required int id,
+    required GlobalKey stackKey,
+    required GlobalKey fromTubeKey,
+    required GlobalKey toTubeKey,
+    required int toTube,
+    required ColorId color,
+    required int toSlot,
+    required bool toComplete,
+    required int capacity,
+    required double ballSize,
+  }) {
+    final stackBox = stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final fromBox =
+        fromTubeKey.currentContext?.findRenderObject() as RenderBox?;
+    final toBox = toTubeKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null ||
+        fromBox == null ||
+        toBox == null ||
+        !stackBox.hasSize ||
+        !fromBox.hasSize ||
+        !toBox.hasSize) {
+      return null;
+    }
+
+    final fromLocal = _ballOffsetInTube(
+      tubeSize: fromBox.size,
+      slot: 0,
+      capacity: capacity,
+      ballSize: ballSize,
+      lifted: true,
+      thickBorder: true,
+    );
+    final toLocal = _ballOffsetInTube(
+      tubeSize: toBox.size,
+      slot: toSlot,
+      capacity: capacity,
+      ballSize: ballSize,
+      lifted: false,
+      thickBorder: toComplete,
+    );
+
+    return _FlightInfo(
+      id: id,
+      toTube: toTube,
+      color: color,
+      ballSize: ballSize,
+      from: stackBox.globalToLocal(fromBox.localToGlobal(fromLocal)),
+      to: stackBox.globalToLocal(toBox.localToGlobal(toLocal)),
+    );
+  }
+
+  /// `_Tube` yerleşimiyle bire bir tutarlı sol-üst top konumu.
+  static Offset _ballOffsetInTube({
+    required Size tubeSize,
+    required int slot,
+    required int capacity,
+    required double ballSize,
+    required bool lifted,
+    required bool thickBorder,
+  }) {
+    const pad = 6.0;
+    final borderWidth = thickBorder ? 3.0 : 2.0;
+    final lift = ballSize + 4;
+    final containerWidth = ballSize + pad * 2;
+    final containerHeight = capacity * (ballSize + 4) + pad * 2;
+    final containerLeft = (tubeSize.width - containerWidth) / 2;
+    final bottom =
+        lifted ? capacity * (ballSize + 4) + pad : slot * (ballSize + 4);
+    final dx = containerLeft + pad + borderWidth;
+    final dy =
+        lift + containerHeight - pad - borderWidth - bottom - ballSize;
+    return Offset(dx, dy);
+  }
+}
+
+/// Tahtayı saran Stack ve aktif `BallFlight` katmanı (#55).
+class _BoardFlightStack extends StatelessWidget {
+  const _BoardFlightStack({
+    required this.stackKey,
+    required this.flight,
+    required this.skin,
+    required this.onFlightDone,
+    required this.child,
+  });
+
+  final GlobalKey stackKey;
+  final _FlightInfo? flight;
+  final BallSkin skin;
+  final ValueChanged<int> onFlightDone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = flight;
+    return Stack(
+      key: stackKey,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        if (f != null)
+          BallFlight(
+            key: ValueKey('ball-flight-${f.id}'),
+            from: f.from,
+            to: f.to,
+            onDone: () => onFlightDone(f.id),
+            child: SizedBox(
+              width: f.ballSize,
+              height: f.ballSize,
+              child: skin.buildBall(f.color, f.ballSize),
+            ),
+          ),
+      ],
     );
   }
 }
