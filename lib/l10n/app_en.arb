@@ -1,0 +1,58 @@
+{
+  "@@locale": "en",
+  "appTitle": "Tüpte Sen",
+
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Start",
+  "onboardingPageIndicator": "Page {current} of {total}",
+  "onboardingCard1Title": "Tap to pick",
+  "onboardingCard1Subtitle": "Tap a tube to pick up its top ball.",
+  "onboardingCard2Title": "Drop into another tube",
+  "onboardingCard2Subtitle": "Place it on a matching ball or into an empty tube.",
+  "onboardingCard3Title": "Play with your own photos",
+  "onboardingCard3Subtitle": "Use your own photos instead of colored balls; your photos stay strictly on your device.",
+
+  "settingsTitle": "Settings",
+  "photoModeTitle": "📸 Play with your own photos",
+  "photoModeSubtitle": "Use your own photos as balls",
+  "levelLabel": "Level {number}",
+  "lockedLevelLabel": "Locked level {number}",
+
+  "undoTooltip": "Undo",
+  "restartTooltip": "Restart",
+  "stuckMessage": "No moves left — undo or restart",
+  "stuckUndo": "Undo",
+  "stuckRestart": "Restart",
+
+  "winTitle": "Great!",
+  "winStarsSemantics": "{stars} of 3 stars",
+  "winMoves": "{count} moves",
+  "winNextLevel": "Next level",
+  "winReplay": "Play again",
+
+  "settingsPhotoSlot": "Photo mode",
+  "settingsComingSoon": "coming soon",
+
+  "themeTitle": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+
+  "soundTitle": "Sound",
+  "soundSubtitle": "Move sound effects",
+
+  "hapticsTitle": "Haptics",
+  "hapticsSubtitle": "Subtle tactile feedback on taps",
+
+  "aboutTitle": "Privacy & about",
+  "aboutSubtitle": "Privacy summary and open-source licenses",
+  "aboutVersion": "Version {version}",
+  "aboutPrivacyBullets": "• We collect no data; no personal information or usage statistics are stored or shared.\n• No internet, no ads, no analytics, no accounts; your game progress stays on your device only.\n• Photos never leave your device; they are picked via the system picker, stored only in app storage, and can be deleted anytime in settings.",
+  "aboutPrivacyPolicyLabel": "Privacy policy",
+  "aboutCopyLink": "Copy link",
+  "aboutLinkCopied": "Privacy link copied to clipboard.",
+  "aboutLicenses": "Open-source licenses",
+  "aboutSoundLicense": "Sounds: Synthesized in code (ffmpeg aevalsrc) — no external assets, license CC0 / team-owned.",
+  "closeButton": "Close"
+}

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/sounds.dart';
+import '../l10n/l10n.dart';
 
 class WinOverlay extends StatefulWidget {
   const WinOverlay({
@@ -136,6 +137,7 @@ class _WinOverlayState extends State<WinOverlay>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final l10n = context.l10n;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final earnedStars = widget.stars.clamp(0, 3);
 
@@ -161,7 +163,7 @@ class _WinOverlayState extends State<WinOverlay>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Harika!',
+              l10n.winTitle,
               textAlign: TextAlign.center,
               style: textTheme.headlineMedium?.copyWith(
                 color: scheme.onSurface,
@@ -169,7 +171,7 @@ class _WinOverlayState extends State<WinOverlay>
             ),
             const SizedBox(height: 20),
             Semantics(
-              label: '$earnedStars / 3 yıldız',
+              label: l10n.winStarsSemantics(earnedStars),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
@@ -190,7 +192,7 @@ class _WinOverlayState extends State<WinOverlay>
             if (widget.moves != null) ...[
               const SizedBox(height: 16),
               Text(
-                '${widget.moves} hamle',
+                l10n.winMoves(widget.moves!),
                 textAlign: TextAlign.center,
                 style: textTheme.bodyLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -206,7 +208,7 @@ class _WinOverlayState extends State<WinOverlay>
                   tapTargetSize: MaterialTapTargetSize.padded,
                 ),
                 onPressed: widget.onNext,
-                child: const Text('Sonraki seviye'),
+                child: Text(l10n.winNextLevel),
               ),
             ),
             const SizedBox(height: 8),
@@ -218,7 +220,7 @@ class _WinOverlayState extends State<WinOverlay>
                   tapTargetSize: MaterialTapTargetSize.padded,
                 ),
                 onPressed: widget.onReplay,
-                child: const Text('Tekrar oyna'),
+                child: Text(l10n.winReplay),
               ),
             ),
           ],

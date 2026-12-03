@@ -10,6 +10,7 @@ import '../core/game_engine.dart';
 import '../core/haptics.dart';
 import '../core/models.dart';
 import '../core/sounds.dart';
+import '../l10n/l10n.dart';
 import 'score.dart';
 import 'stuck_banner.dart';
 import 'win_overlay.dart';
@@ -120,17 +121,18 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _board(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Seviye ${widget.level.number}'),
+        title: Text(l10n.levelLabel(widget.level.number)),
         actions: [
           IconButton(
-            tooltip: 'Geri al',
+            tooltip: l10n.undoTooltip,
             icon: const Icon(Icons.undo),
             onPressed: _engine.history.isEmpty || _won ? null : _undo,
           ),
           IconButton(
-            tooltip: 'Yeniden başlat',
+            tooltip: l10n.restartTooltip,
             icon: const Icon(Icons.refresh),
             onPressed: _won ? null : _restart,
           ),

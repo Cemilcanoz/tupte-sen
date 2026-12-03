@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/game_screen.dart';
+import '../l10n/l10n.dart';
 import '../photos/photo_service.dart';
 import '../photos/settings_screen.dart';
 import 'level_generator.dart';
@@ -83,14 +84,15 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   @override
   Widget build(BuildContext context) {
     final totalShown = _highestUnlocked + _lockedPreviewCount;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tüpte Sen'),
+        title: Text(l10n.appTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            tooltip: 'Ayarlar',
+            tooltip: l10n.settingsTitle,
             onPressed: _openSettings,
           ),
         ],
@@ -141,6 +143,7 @@ class _PhotoModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Material(
       color: scheme.primaryContainer,
@@ -160,7 +163,7 @@ class _PhotoModeCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '📸 Kendi fotoğraflarınla oyna',
+                        l10n.photoModeTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: scheme.onPrimaryContainer,
                           fontWeight: FontWeight.w600,
@@ -168,7 +171,7 @@ class _PhotoModeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Toplar senin fotoğrafların olsun',
+                        l10n.photoModeSubtitle,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color:
                               scheme.onPrimaryContainer.withValues(alpha: 0.85),
@@ -220,10 +223,13 @@ class _LevelTile extends StatelessWidget {
       fgColor = scheme.onSecondaryContainer;
     }
 
+    final l10n = context.l10n;
     return Semantics(
       button: isUnlocked,
       enabled: isUnlocked,
-      label: isUnlocked ? 'Seviye $levelNumber' : 'Kilitli seviye $levelNumber',
+      label: isUnlocked
+          ? l10n.levelLabel(levelNumber)
+          : l10n.lockedLevelLabel(levelNumber),
       child: Material(
         color: bgColor,
         shape: RoundedRectangleBorder(

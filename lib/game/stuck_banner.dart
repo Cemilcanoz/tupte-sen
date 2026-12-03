@@ -1,6 +1,7 @@
 // Issue #36. Geçerli hamle kalmayınca tahtanın altında çıkan nazik uyarı şeridi.
 // GameScreen yalnız `bottomNavigationBar: StuckBanner(...)` ile yerleştirir.
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 class StuckBanner extends StatelessWidget {
   const StuckBanner({
@@ -20,6 +21,7 @@ class StuckBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
@@ -38,12 +40,12 @@ class StuckBanner extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Hamle kalmadı — geri al ya da yeniden başla',
+                          l10n.stuckMessage,
                           style: TextStyle(color: scheme.onSecondaryContainer),
                         ),
                       ),
-                      TextButton(onPressed: onUndo, child: const Text('Geri al')),
-                      TextButton(onPressed: onRestart, child: const Text('Baştan')),
+                      TextButton(onPressed: onUndo, child: Text(l10n.stuckUndo)),
+                      TextButton(onPressed: onRestart, child: Text(l10n.stuckRestart)),
                     ],
                   ),
                 ),
