@@ -82,6 +82,8 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final totalShown = _highestUnlocked + _lockedPreviewCount;
 
     return Scaffold(
@@ -101,6 +103,47 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: _PhotoModeCard(onTap: _openSettings),
+            ),
+            // En yüksek açık seviyeden devam düğmesi (#39).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const ValueKey('continue-button'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    minimumSize: const Size.fromHeight(52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onPressed: () => _openLevel(_highestUnlocked),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.play_arrow),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Devam: Seviye $_highestUnlocked',
+                          semanticsLabel:
+                              'Devam: Seviye $_highestUnlocked, kaldığın yerden oyna',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: GridView.builder(
