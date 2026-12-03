@@ -36,7 +36,7 @@ void main() {
     expect(undo.onPressed, isNull);
   });
 
-  testWidgets('kazanınca diyalog çıkar ve true ile döner', (tester) async {
+  testWidgets('kazanınca WinOverlay çıkar, Sonraki seviye true ile döner', (tester) async {
     final results = await open(tester, const Level(number: 1, tubes: [[0, 0, 0, 1], [1, 1, 1], [0]]));
     // 0 → 1: kırmızı top mavilerin üstüne; 2 → 0: tek 0 topu 0'ların üstüne.
     await tester.tap(tube(0));
@@ -47,8 +47,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(tube(0));
     await tester.pumpAndSettle();
-    expect(find.text('Tebrikler!'), findsOneWidget);
-    await tester.tap(find.text('Devam'));
+    expect(find.text('Harika!'), findsOneWidget);
+    await tester.tap(find.text('Sonraki seviye'));
     await tester.pumpAndSettle();
     expect(results, [true]);
   });
@@ -86,5 +86,34 @@ void main() {
     await tester.tap(find.text('Geri al'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('stuck-banner')), findsNothing);
+  });
+
+  testWidgets('kazanınca onSolved bir kez çağrılır, Tekrar oyna tahtayı sıfırlar', (tester) async {
+    var solved = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: GameScreen(
+        level: const Level(number: 4, tubes: [[0, 0, 0, 1], [1, 1, 1], [0]]),
+        onSolved: () => solved++,
+      ),
+    ));
+    await tester.tap(tube(0));
+    await tester.pumpAndSettle();
+    await tester.tap(tube(1));
+    await tester.pumpAndSettle();
+    await tester.tap(tube(2));
+    await tester.pumpAndSettle();
+    await tester.tap(tube(0));
+    await tester.pumpAndSettle();
+    expect(solved, 1);
+    expect(find.text('2 hamle'), findsOneWidget);
+    // 2 renk → par 7; 2 hamle → 3 yıldız.
+    expect(find.byKey(const ValueKey('win-star-2-filled')), findsOneWidget);
+
+    await tester.tap(find.text('Tekrar oyna'));
+    await tester.pumpAndSettle();
+    expect(find.text('Harika!'), findsNothing);
+    final undo = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo));
+    expect(undo.onPressed, isNull);
+    expect(solved, 1);
   });
 }

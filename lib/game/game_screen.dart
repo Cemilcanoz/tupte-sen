@@ -1,21 +1,29 @@
 // Sahibi: Serdar (Issue #2). Tüpleri çizer, dokunmayla seç-bırak, geri al, yeniden başlat.
-// SÖZLEŞME: kazanınca Navigator.pop(context, true) döner. lib/levels/ import ETME — ilerlemeyi LevelSelectScreen kaydeder.
+// SÖZLEŞME: kazanınca [onSolved] bir kez çağrılır (ilerleme kaydı için); "Sonraki seviye" → Navigator.pop(context, true).
+// lib/levels/ import ETME — ilerlemeyi LevelSelectScreen kaydeder.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/game_engine.dart';
+import '../core/haptics.dart';
 import '../core/models.dart';
 import '../core/sounds.dart';
+import 'score.dart';
 import 'stuck_banner.dart';
+import 'win_overlay.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen(
-      {super.key, required this.level, this.skin = const ColorSkin()});
+      {super.key, required this.level, this.skin = const ColorSkin(), this.onSolved});
 
   final Level level;
   final BallSkin skin;
+
+  /// Seviye çözülünce bir kez çağrılır (#40). Oyuncu kazanma ekranından geri tuşuyla
+  /// çıksa bile ilerleme kaydedilsin diye pop'u beklemez.
+  final VoidCallback? onSolved;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -35,6 +43,7 @@ class _GameScreenState extends State<GameScreen> {
   void _restart() => setState(() {
         _engine = GameEngine(widget.level);
         _selected = null;
+        _won = false;
       });
 
   void _undo() => setState(() {
@@ -50,6 +59,7 @@ class _GameScreenState extends State<GameScreen> {
         if (_engine.tubes[i].isNotEmpty) {
           _selected = i;
           Sounds.instance.play(GameSound.secim);
+          Haptics.instance.select();
         }
       } else if (sel == i) {
         _selected = null;
@@ -62,33 +72,44 @@ class _GameScreenState extends State<GameScreen> {
         // Geçersiz hamle: dokunulan tüp doluysa seçimi oraya al, değilse bırak.
         _selected = _engine.tubes[i].isNotEmpty ? i : null;
         Sounds.instance.play(GameSound.hata);
+        Haptics.instance.error();
       }
     });
     if (_engine.isSolved) _onWin();
   }
 
-  Future<void> _onWin() async {
-    _won = true;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tebrikler!'),
-        content: Text(
-            'Seviye ${widget.level.number} tamamlandı · ${_engine.history.length} hamle'),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Devam'),
-          ),
-        ],
-      ),
-    );
-    if (mounted) Navigator.pop(context, true);
+  void _onWin() {
+    // Kazanma sesi WinOverlay'de (#13) çalar.
+    setState(() => _won = true);
+    Haptics.instance.win();
+    widget.onSolved?.call();
   }
+
+  int get _stars => starsFor(math.max(1, _engine.history.length), widget.level.colorCount);
 
   @override
   Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        _board(context),
+        // #13 + #40: kazanınca yıldızlı katman.
+        if (_won)
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: WinOverlay(
+                stars: _stars,
+                moves: _engine.history.length,
+                onNext: () => Navigator.pop(context, true),
+                onReplay: _restart,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _board(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Seviye ${widget.level.number}'),
