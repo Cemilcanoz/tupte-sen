@@ -85,4 +85,29 @@ void main() {
     expect(find.byType(GameScreen), findsOneWidget);
     expect(find.text('Seviye 2'), findsOneWidget);
   });
+
+  testWidgets('#40: çözülünce kilit açılır, Sonraki seviye bir sonrakini açar', (tester) async {
+    SharedPreferences.setMockInitialValues({'highest_unlocked': 1});
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('level-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Seviye 1'), findsOneWidget);
+
+    // Kazanmayı taklit et: GameScreen'in sözleşmesi onSolved + pop(true).
+    final game = tester.widget<GameScreen>(find.byType(GameScreen));
+    game.onSolved!();
+    Navigator.of(tester.element(find.byType(GameScreen))).pop(true);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Seviye 2'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(GameScreen), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('highest_unlocked'), 2);
+    expect(find.text('2'), findsOneWidget);
+  });
 }

@@ -43,22 +43,37 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     );
   }
 
+  /// Seviyeyi açar; kazanma ekranında "Sonraki seviye" seçilirse (#40) bir sonrakini açar.
   Future<void> _openLevel(int n) async {
     if (_busy) return;
     _busy = true;
     try {
-      final lvl = _generator.generate(n);
-      final skin = await _photoService.activeSkin();
-      if (!mounted) return;
-      final won = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => GameScreen(level: lvl, skin: skin)),
-      );
-      if (won == true) {
-        await _progress.markCompleted(n);
+      var current = n;
+      while (true) {
+        final number = current;
+        Future<void>? solvedWrite;
+        final lvl = _generator.generate(number);
+        final skin = await _photoService.activeSkin();
+        if (!mounted) return;
+        final won = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => GameScreen(
+              level: lvl,
+              skin: skin,
+              // Çözülünce hemen kaydet: oyuncu geri tuşuyla çıksa da kilit açılır.
+              onSolved: () => solvedWrite = _progress.markCompleted(number),
+            ),
+          ),
+        );
+        // Kazanınca başlayan kaydın bitmesini bekle (geri tuşuyla çıkılsa da).
+        if (solvedWrite != null) await solvedWrite;
+        if (won == true) await _progress.markCompleted(number);
         final highest = await _progress.highestUnlocked();
         if (!mounted) return;
         setState(() => _highestUnlocked = highest);
+        if (won != true) break;
+        current = number + 1;
       }
     } finally {
       _busy = false;

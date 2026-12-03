@@ -1,6 +1,9 @@
 // Sahibi: Mehmet Ali. Diğer görevler buraya KENDİ widget dosyalarını yazar; yerleştirme tek satır olur.
 // Yuvalar (her biri ayrı Issue): tema seçici #12, titreşim #17, ses anahtarı #10, hakkında/lisanslar.
 import 'package:flutter/material.dart';
+import '../settings/about_tile.dart';
+import '../settings/haptics_switch.dart';
+import '../settings/sound_switch.dart';
 import '../settings/theme_picker.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -16,12 +19,12 @@ class SettingsScreen extends StatelessWidget {
           _Slot('Foto modu'),
           // #12
           ThemePicker(),
-          // #10 → SoundSwitch()
-          _Slot('Ses'),
-          // #17 → HapticsSwitch()
-          _Slot('Titreşim'),
-          // Gizlilik metni (AlertDialog) + hakkında/lisanslar
-          _Slot('Gizlilik ve hakkında'),
+          // #10
+          SoundSwitch(),
+          // #17
+          HapticsSwitch(),
+          // #33: gizlilik özeti + hakkında/lisanslar
+          AboutTile(),
         ],
       ),
     );
