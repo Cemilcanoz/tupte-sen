@@ -93,29 +93,71 @@ class _GameScreenState extends State<GameScreen> {
     Navigator.pop(context, true);
   }
 
+  bool _exitDialogOpen = false;
+
+  /// Hamle yapılmış ve kazanılmamışsa çıkış onayı sorar (#39).
+  Future<void> _confirmExit() async {
+    if (_closing || _exitDialogOpen || !mounted) return;
+    _exitDialogOpen = true;
+    bool? shouldExit;
+    try {
+      shouldExit = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Seviyeden çıkılsın mı?'),
+          content: const Text('İlerlemen kaydedilmez.'),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Vazgeç'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Çık'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _exitDialogOpen = false;
+    }
+    if (shouldExit != true || !mounted || _closing) return;
+    _closing = true;
+    Navigator.pop(context, false);
+  }
+
   int get _stars => starsFor(math.max(1, _engine.history.length), widget.level.colorCount);
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _board(context),
-        // #13 + #40: kazanınca yıldızlı katman.
-        if (_won)
-          Positioned.fill(
-            child: Material(
-              type: MaterialType.transparency,
-              child: WinOverlay(
-                stars: _stars,
-                moves: _engine.history.length,
-                onNext: _next,
-                onReplay: () {
-                  if (!_closing) _restart();
-                },
+    // #39: hamle yapılmışsa geri tuşu onay sorar; kazanınca ya da hamle yokken doğrudan çıkar.
+    return PopScope(
+      canPop: _closing || _won || _engine.history.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmExit();
+      },
+      child: Stack(
+        children: [
+          _board(context),
+          // #13 + #40: kazanınca yıldızlı katman.
+          if (_won)
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: WinOverlay(
+                  stars: _stars,
+                  moves: _engine.history.length,
+                  onNext: _next,
+                  onReplay: () {
+                    if (!_closing) _restart();
+                  },
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
