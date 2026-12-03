@@ -1,24 +1,180 @@
 // Sahibi: Mehmet Ali.
 // KURAL: Fotoğraflar yalnız image_picker (Android Photo Picker) ile seçilir, seçerken 512 px'e küçültülür,
 // uygulama klasörüne kopyalanır, HİÇBİR YERE gönderilmez. READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE izni EKLENMEZ.
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../core/ball_skin.dart';
+import 'photo_skin.dart';
 
 // image_picker notları: parametre adı `limit`; Android Photo Picker limit < 2 ile hata verir (max == 1 ise pickImage kullan).
 // Eski Android'de sınır zorlanmayabilir → sonucu .take(max) ile kes.
 
 class PhotoService {
+  PhotoService({
+    ImagePicker? picker,
+    Future<Directory> Function()? documentsDirectoryProvider,
+    Future<SharedPreferences> Function()? preferencesProvider,
+  })  : _picker = picker,
+        _documentsDirectoryProvider =
+            documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
+        _preferencesProvider =
+            preferencesProvider ?? SharedPreferences.getInstance;
+
+  static const String prefKey = 'photo_mode';
+  static const String privacyPolicyUrl =
+      'https://cemilcanoz.github.io/tupte-sen/';
+  static const String _photosFolder = 'photos';
+
+  ImagePicker? _picker;
+  final Future<Directory> Function() _documentsDirectoryProvider;
+  final Future<SharedPreferences> Function() _preferencesProvider;
+
+  ImagePicker get _imagePicker => _picker ??= ImagePicker();
+
+  Future<Directory> _photosDir() async {
+    final docs = await _documentsDirectoryProvider();
+    return Directory('${docs.path}${Platform.pathSeparator}$_photosFolder');
+  }
+
   /// En fazla [max] foto seçtirir (pickMultiImage maxWidth/maxHeight 512), uygulama klasörüne kaydeder, yolları döner.
-  Future<List<String>> pickPhotos({int max = 12}) async => throw UnimplementedError('Mehmet Ali');
+  Future<List<String>> pickPhotos({int max = 12}) async {
+    if (max <= 0) return savedPhotos();
 
-  Future<List<String>> savedPhotos() async => throw UnimplementedError('Mehmet Ali');
+    final List<XFile> picked;
+    if (max == 1) {
+      final single = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+        requestFullMetadata: false,
+      );
+      picked = single == null ? const <XFile>[] : <XFile>[single];
+    } else {
+      picked = await _imagePicker.pickMultiImage(
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+        limit: max,
+        requestFullMetadata: false,
+      );
+    }
 
-  Future<void> clearAll() async => throw UnimplementedError('Mehmet Ali');
+    final bounded = picked.take(max).toList();
+    if (bounded.isEmpty) return savedPhotos();
+
+    final dir = await _photosDir();
+    await dir.create(recursive: true);
+
+    final oldFiles = await _listPhotoFiles(dir);
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    var writtenCount = 0;
+
+    for (var i = 0; i < bounded.length; i++) {
+      final source = bounded[i];
+      final bytes = await source.readAsBytes();
+      if (bytes.isEmpty) continue;
+
+      final ext = _safeExtension(source.path);
+      final idx = writtenCount.toString().padLeft(2, '0');
+      final dest = File(
+        '${dir.path}${Platform.pathSeparator}p_${stamp}_$idx$ext',
+      );
+      await dest.writeAsBytes(bytes, flush: true);
+      writtenCount++;
+    }
+
+    if (writtenCount > 0) {
+      for (final old in oldFiles) {
+        try {
+          if (await old.exists()) await old.delete();
+        } catch (_) {
+          // Eski dosya silinemezse yeni dosyalar yine de geçerli kalır.
+        }
+      }
+    }
+
+    return savedPhotos();
+  }
+
+  Future<List<String>> savedPhotos() async {
+    final dir = await _photosDir();
+    final files = await _listPhotoFiles(dir);
+    return files.map((f) => f.path).toList();
+  }
+
+  Future<void> removePhoto(String filePath) async {
+    final dir = await _photosDir();
+    final target = File(filePath);
+    if (target.parent.absolute.path != dir.absolute.path) return;
+    if (await target.exists()) {
+      await target.delete();
+    }
+  }
+
+  Future<void> clearAll() async {
+    final dir = await _photosDir();
+    final files = await _listPhotoFiles(dir);
+    for (final f in files) {
+      if (await f.exists()) {
+        await f.delete();
+      }
+    }
+  }
 
   /// "Kendi fotoğraflarınla oyna" anahtarı (shared_preferences: photo_mode).
-  Future<bool> isPhotoModeOn() async => throw UnimplementedError('Mehmet Ali');
-  Future<void> setPhotoMode(bool on) async => throw UnimplementedError('Mehmet Ali');
+  Future<bool> isPhotoModeOn() async {
+    final prefs = await _preferencesProvider();
+    return prefs.getBool(prefKey) ?? false;
+  }
+
+  Future<void> setPhotoMode(bool on) async {
+    final prefs = await _preferencesProvider();
+    await prefs.setBool(prefKey, on);
+  }
 
   /// SÖZLEŞME (Samet bunu çağırır): anahtar açık VE foto varsa PhotoSkin, değilse ColorSkin.
-  /// Uygulanana kadar güvenli varsayılan döner — Samet'in ekranı bu yüzden çökmez.
-  Future<BallSkin> activeSkin() async => const ColorSkin(); // TODO(Mehmet Ali): foto modu
+  Future<BallSkin> activeSkin() async {
+    try {
+      final on = await isPhotoModeOn();
+      if (!on) return const ColorSkin();
+      final paths = await savedPhotos();
+      if (paths.isEmpty) return const ColorSkin();
+      return PhotoSkin(paths);
+    } catch (_) {
+      return const ColorSkin();
+    }
+  }
+
+  Future<List<File>> _listPhotoFiles(Directory dir) async {
+    if (!await dir.exists()) return const <File>[];
+    final entries = await dir.list(followLinks: false).toList();
+    final files = <File>[];
+    for (final entry in entries) {
+      if (entry is File && await entry.length() > 0) {
+        files.add(entry);
+      }
+    }
+    files.sort((a, b) => _fileName(a.path).compareTo(_fileName(b.path)));
+    return files;
+  }
+
+  String _fileName(String filePath) {
+    final normalized = filePath.replaceAll('\\', '/');
+    final idx = normalized.lastIndexOf('/');
+    return idx == -1 ? normalized : normalized.substring(idx + 1);
+  }
+
+  String _safeExtension(String filePath) {
+    final name = _fileName(filePath);
+    final dot = name.lastIndexOf('.');
+    if (dot <= 0 || dot == name.length - 1) return '.jpg';
+    final ext = name.substring(dot).toLowerCase();
+    const allowed = <String>{'.jpg', '.jpeg', '.png', '.webp', '.heic'};
+    return allowed.contains(ext) ? ext : '.jpg';
+  }
 }
