@@ -10,6 +10,7 @@ import '../core/game_engine.dart';
 import '../core/haptics.dart';
 import '../core/models.dart';
 import '../core/sounds.dart';
+import 'hint.dart';
 import 'score.dart';
 import 'stuck_banner.dart';
 import 'win_overlay.dart';
@@ -34,6 +35,8 @@ class _GameScreenState extends State<GameScreen> {
   int? _selected;
   bool _won = false;
   bool _closing = false;
+  int _hints = kHintsPerLevel;
+  Move? _hint;
 
   @override
   void initState() {
@@ -45,12 +48,29 @@ class _GameScreenState extends State<GameScreen> {
         _engine = GameEngine(widget.level);
         _selected = null;
         _won = false;
+        _hints = kHintsPerLevel;
+        _hint = null;
       });
 
   void _undo() => setState(() {
         if (_engine.undo()) Sounds.instance.play(GameSound.geriAl);
         _selected = null;
+        _hint = null;
       });
+
+  void _onHint() {
+    if (_won || _hints <= 0) return;
+    final move = findHint(
+      _engine.tubes,
+      _engine.capacity,
+      lastMove: _engine.history.lastOrNull,
+    );
+    if (move == null) return;
+    setState(() {
+      _hint = move;
+      _hints--;
+    });
+  }
 
   void _onTubeTap(int i) {
     if (_won) return;
@@ -66,6 +86,7 @@ class _GameScreenState extends State<GameScreen> {
         _selected = null;
       } else if (_engine.move(sel, i)) {
         _selected = null;
+        _hint = null;
         Sounds.instance.play(
           _engine.isTubeComplete(i) ? GameSound.tupTamam : GameSound.birak,
         );
@@ -124,6 +145,10 @@ class _GameScreenState extends State<GameScreen> {
       appBar: AppBar(
         title: Text('Seviye ${widget.level.number}'),
         actions: [
+          HintButton(
+            remaining: _hints,
+            onPressed: _won || _hints == 0 ? null : _onHint,
+          ),
           IconButton(
             tooltip: 'Geri al',
             icon: const Icon(Icons.undo),
@@ -160,16 +185,20 @@ class _GameScreenState extends State<GameScreen> {
                 runSpacing: ball,
                 children: [
                   for (var i = 0; i < n; i++)
-                    _Tube(
-                      key: ValueKey('tube-$i'),
-                      index: i,
-                      balls: _engine.tubes[i],
-                      capacity: _engine.capacity,
-                      ballSize: ball,
-                      skin: widget.skin,
-                      selected: _selected == i,
-                      complete: _engine.isTubeComplete(i),
-                      onTap: () => _onTubeTap(i),
+                    HintHighlight.forTube(
+                      tubeIndex: i,
+                      move: _hint,
+                      child: _Tube(
+                        key: ValueKey('tube-$i'),
+                        index: i,
+                        balls: _engine.tubes[i],
+                        capacity: _engine.capacity,
+                        ballSize: ball,
+                        skin: widget.skin,
+                        selected: _selected == i,
+                        complete: _engine.isTubeComplete(i),
+                        onTap: () => _onTubeTap(i),
+                      ),
                     ),
                 ],
               ),
