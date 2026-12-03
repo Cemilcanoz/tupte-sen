@@ -7,10 +7,12 @@ import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/game_engine.dart';
 import '../core/models.dart';
+import '../core/sounds.dart';
 import 'stuck_banner.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.level, this.skin = const ColorSkin()});
+  const GameScreen(
+      {super.key, required this.level, this.skin = const ColorSkin()});
 
   final Level level;
   final BallSkin skin;
@@ -36,7 +38,7 @@ class _GameScreenState extends State<GameScreen> {
       });
 
   void _undo() => setState(() {
-        _engine.undo();
+        if (_engine.undo()) Sounds.instance.play(GameSound.geriAl);
         _selected = null;
       });
 
@@ -45,14 +47,21 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       final sel = _selected;
       if (sel == null) {
-        if (_engine.tubes[i].isNotEmpty) _selected = i;
+        if (_engine.tubes[i].isNotEmpty) {
+          _selected = i;
+          Sounds.instance.play(GameSound.secim);
+        }
       } else if (sel == i) {
         _selected = null;
       } else if (_engine.move(sel, i)) {
         _selected = null;
+        Sounds.instance.play(
+          _engine.isTubeComplete(i) ? GameSound.tupTamam : GameSound.birak,
+        );
       } else {
         // Geçersiz hamle: dokunulan tüp doluysa seçimi oraya al, değilse bırak.
         _selected = _engine.tubes[i].isNotEmpty ? i : null;
+        Sounds.instance.play(GameSound.hata);
       }
     });
     if (_engine.isSolved) _onWin();
@@ -65,7 +74,8 @@ class _GameScreenState extends State<GameScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: const Text('Tebrikler!'),
-        content: Text('Seviye ${widget.level.number} tamamlandı · ${_engine.history.length} hamle'),
+        content: Text(
+            'Seviye ${widget.level.number} tamamlandı · ${_engine.history.length} hamle'),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
@@ -183,7 +193,8 @@ class _Tube extends StatelessWidget {
             padding: const EdgeInsets.all(pad),
             decoration: BoxDecoration(
               color: AppTheme.tubeFill(context),
-              border: Border.all(color: border, width: selected || complete ? 3 : 2),
+              border: Border.all(
+                  color: border, width: selected || complete ? 3 : 2),
               borderRadius: BorderRadius.vertical(
                 top: const Radius.circular(4),
                 bottom: Radius.circular(ballSize / 2 + pad),
