@@ -24,6 +24,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.2  # #29: ekibin ortak sürümü (README › Flutter sürümü)
           channel: stable
           cache: true
       - run: flutter pub get

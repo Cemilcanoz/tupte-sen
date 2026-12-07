@@ -40,7 +40,7 @@ Oturum açılınca `.claude/settings.json` hook'u otomatik `git fetch` yapıp ka
 - Görevler GitHub Issues'ta. Etiketler: `sahipsiz` = kimse almadı · `medya` = görsel/ses/video/metin üretimi · `sonra` = kapalı test sırasında.
 - Bir görevi almak: Issue'ya yorum + kendini assignee yap. **Bir ajan = bir Issue = bir dal**: `gorev/<no>-kisa-ad`.
 - `SettingsScreen` ve `GameScreen`'e başka görevler **kendi widget dosyalarını** yazar; ekrana yerleştirme tek satırlık ekleme olur (ayarlarda hazır yuvalar var).
-- `pubspec.lock`: yalnız ekibin ortak Flutter sürümüyle üretilir; farklı sürümle oluşan lock değişikliğini PR'a koyma.
+- `pubspec.lock`: yalnız ekibin ortak Flutter sürümüyle (**3.50.2**, README › Flutter sürümü) üretilir; farklı sürümle oluşan lock değişikliğini PR'a koyma.
 - Ajan yalnız Issue'da yazan dosyalara dokunur; mümkünse **yeni dosya** açar. Ortak dosyaya (app.dart, pubspec.yaml, models.dart) eklemeyi en küçük haliyle yapar ve PR açıklamasında belirtir.
 - Bir kişi aynı anda birkaç ajan çalıştırabilir — dosyaları çakışmayan Issue'ları seç (Issue'daki "Dosyalar" satırına bak).
 - Medya görevlerinde ücretli üretim (Higgsfield vb.) öncesi Cemil'e maliyeti söyle, onay al. Kaynak + lisans ilgili README'ye yazılır.
