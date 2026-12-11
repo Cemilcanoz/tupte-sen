@@ -20,7 +20,7 @@ jobs:
           cache: true
       - run: flutter create --platforms web --project-name tupte_sen .
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build web --release
+      - run: flutter build web --profile --source-maps
       - uses: actions/upload-artifact@v4
         with:
           name: tupte-sen-web
