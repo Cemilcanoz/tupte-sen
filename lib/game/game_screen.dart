@@ -249,19 +249,29 @@ class _GameScreenState extends State<GameScreen> {
           // Topları olabildiğince büyük çiz: 1–4 sıra dene, en büyük topu veren dizilimi seç.
           const gap = 12.0;
           var ball = 0.0;
+          var perRow = n;
           for (var rows = 1; rows <= math.min(4, n); rows++) {
-            final perRow = (n / rows).ceil();
-            final byWidth = (c.maxWidth - 32) / perRow - gap - 12;
+            final per = (n / rows).ceil();
+            final byWidth = (c.maxWidth - 32) / per - gap - 12;
             final byHeight =
                 (c.maxHeight - 32) / rows / (_engine.capacity + 2.2);
-            ball = math.max(ball, math.min(byWidth, byHeight));
+            final size = math.min(byWidth, byHeight).clamp(18.0, 72.0);
+            // Eşitlikte az sıra kalsın; sıralar dengeli dolsun (5 tüp → 3 + 2).
+            if (size > ball + 0.5) {
+              ball = size;
+              perRow = per;
+            }
           }
-          ball = ball.clamp(18.0, 72.0);
+          // Tüp kutusu en az 48 px (dokunma hedefi); satır genişliği tam perRow tüp alır.
+          final slot = math.max(48.0, ball + 12);
+          final rowWidth = perRow * slot + (perRow - 1) * gap + 1;
           _ballSize = ball;
           final board = Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: Wrap(
+              child: SizedBox(
+                width: rowWidth,
+                child: Wrap(
                 alignment: WrapAlignment.center,
                 spacing: gap,
                 runSpacing: ball,
@@ -285,6 +295,7 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           );
