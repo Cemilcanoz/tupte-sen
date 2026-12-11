@@ -204,4 +204,21 @@ void main() {
     final again = await service.replaceWithCropped(newPath, [4]);
     expect((await service.savedPhotos())[1], again);
   });
+
+  test('addPhotos eskileri silmeden galeriye ekler ve maxPool ile sınırlar', () async {
+    picker.multiResult = [fakeXFile('a.png'), fakeXFile('b.png')];
+    await service.pickPhotos(max: 12);
+    picker.multiResult = [fakeXFile('c.png'), fakeXFile('d.png'), fakeXFile('e.png')];
+    final after = await service.addPhotos();
+    expect(after, hasLength(5));
+  });
+
+  test('activeSkin galeriden en çok 12 fotoğraf seçer', () async {
+    await service.setPhotoMode(true);
+    picker.multiResult = [for (var i = 0; i < 20; i++) fakeXFile('f$i.png')];
+    await service.pickPhotos(max: 20);
+    final skin = await service.activeSkin();
+    expect((skin as PhotoSkin).photoPaths, hasLength(12));
+    expect((await service.savedPhotos()).toSet().containsAll(skin.photoPaths), isTrue);
+  });
 }
