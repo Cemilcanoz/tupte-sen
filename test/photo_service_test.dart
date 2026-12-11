@@ -183,4 +183,25 @@ void main() {
     await service.setPhotoMode(false);
     expect(await service.activeSkin(), isA<ColorSkin>());
   });
+
+  test('replaceWithCropped sırayı koruyarak eski fotoğrafın yerine PNG koyar', () async {
+    picker.multiResult = [fakeXFile('a.png'), fakeXFile('b.png'), fakeXFile('c.png')];
+    final before = await service.pickPhotos(max: 12);
+    expect(before, hasLength(3));
+
+    final newPath = await service.replaceWithCropped(before[1], [1, 2, 3]);
+    final after = await service.savedPhotos();
+
+    expect(after, hasLength(3));
+    expect(after[0], before[0]);
+    expect(after[1], newPath);
+    expect(after[2], before[2]);
+    expect(newPath, endsWith('.png'));
+    expect(File(before[1]).existsSync(), isFalse);
+    expect(File(newPath).readAsBytesSync(), [1, 2, 3]);
+
+    // İkinci kırpma da aynı sırada kalır.
+    final again = await service.replaceWithCropped(newPath, [4]);
+    expect((await service.savedPhotos())[1], again);
+  });
 }

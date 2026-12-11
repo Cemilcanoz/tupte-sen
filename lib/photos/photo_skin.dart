@@ -30,6 +30,8 @@ class PhotoSkin implements BallSkin {
         color: ringColor,
         shape: BoxShape.circle,
       ),
+      // Cam bilye ışığı fotoğrafın üstünde de olsun (ball_skin.dart › ballGloss).
+      foregroundDecoration: ballGloss,
       child: ClipOval(
         child: Image.file(
           File(photoPaths[id]),

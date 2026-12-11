@@ -104,6 +104,14 @@ void main() {
       await tester.tap(find.text('Fotoğraf seç'));
       await tester.pumpAndSettle();
 
+      // Yeni seçimde her fotoğraf için yuvarlak top şablonu ekranı açılır.
+      expect(find.text('Topu yerleştir (1/2)'), findsOneWidget);
+      await tester.tap(find.text('Ortadan kırp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Topu yerleştir (2/2)'), findsOneWidget);
+      await tester.tap(find.text('Ortadan kırp'));
+      await tester.pumpAndSettle();
+
       expect(find.text('2 fotoğraf seçili'), findsOneWidget);
       expect(find.text('Fotoğrafları değiştir'), findsOneWidget);
       expect(find.text('Tümünü sil'), findsOneWidget);
