@@ -2,6 +2,7 @@
 // KURAL: Fotoğraflar yalnız image_picker (Android Photo Picker) ile seçilir, seçerken 512 px'e küçültülür,
 // uygulama klasörüne kopyalanır, HİÇBİR YERE gönderilmez. READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE izni EKLENMEZ.
 import 'dart:io';
+import 'dart:math';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -29,7 +30,11 @@ class PhotoService {
       'https://cemilcanoz.github.io/tupte-sen/';
   static const String _photosFolder = 'photos';
 
+  /// Galeri sınırı: kullanıcı ekledikçe birikir, her seviye buradan rastgele 12'ye kadar seçer.
+  static const int maxPool = 40;
+
   ImagePicker? _picker;
+  final Random _random = Random();
   final Future<Directory> Function() _documentsDirectoryProvider;
   final Future<SharedPreferences> Function() _preferencesProvider;
 
@@ -41,7 +46,16 @@ class PhotoService {
   }
 
   /// En fazla [max] foto seçtirir (pickMultiImage maxWidth/maxHeight 512), uygulama klasörüne kaydeder, yolları döner.
-  Future<List<String>> pickPhotos({int max = 12}) async {
+  /// Eski fotoğrafların YERİNE geçer.
+  Future<List<String>> pickPhotos({int max = 12}) => _pick(max: max, append: false);
+
+  /// Galeriye fotoğraf EKLER (eskiler kalır), toplam [maxPool]'u aşmaz. Güncel listeyi döner.
+  Future<List<String>> addPhotos() async {
+    final current = await savedPhotos();
+    return _pick(max: maxPool - current.length, append: true);
+  }
+
+  Future<List<String>> _pick({required int max, required bool append}) async {
     if (max <= 0) return savedPhotos();
 
     final List<XFile> picked;
@@ -80,7 +94,10 @@ class PhotoService {
       if (bytes.isEmpty) continue;
 
       final ext = _safeExtension(source.path);
-      final idx = writtenCount.toString().padLeft(2, '0');
+      // Eklemede sıra numarası mevcutların arkasından devam eder (aynı milisaniyede çakışmasın).
+      final idx = ((append ? oldFiles.length : 0) + writtenCount)
+          .toString()
+          .padLeft(2, '0');
       final dest = File(
         '${dir.path}${Platform.pathSeparator}p_${stamp}_$idx$ext',
       );
@@ -88,7 +105,7 @@ class PhotoService {
       writtenCount++;
     }
 
-    if (writtenCount > 0) {
+    if (writtenCount > 0 && !append) {
       for (final old in oldFiles) {
         try {
           if (await old.exists()) await old.delete();
@@ -171,7 +188,9 @@ class PhotoService {
       if (!on) return const ColorSkin();
       final paths = await savedPhotos();
       if (paths.isEmpty) return const ColorSkin();
-      return PhotoSkin(paths);
+      // Her seviye galeriden karışık fotoğraflarla gelsin (en çok 12 renk var).
+      paths.shuffle(_random);
+      return PhotoSkin(paths.take(12).toList());
     } catch (_) {
       return const ColorSkin();
     }

@@ -26,6 +26,14 @@ class _FakePhotoService extends PhotoService {
   }
 
   @override
+  Future<List<String>> addPhotos() async {
+    for (final p in _samplePaths) {
+      if (!_saved.contains(p)) _saved.add(p);
+    }
+    return List<String>.from(_saved);
+  }
+
+  @override
   Future<List<String>> savedPhotos() async => List<String>.from(_saved);
 
   @override
@@ -113,7 +121,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 fotoğraf seçili'), findsOneWidget);
-      expect(find.text('Fotoğrafları değiştir'), findsOneWidget);
+      expect(find.text('Fotoğraf ekle'), findsOneWidget);
       expect(find.text('Tümünü sil'), findsOneWidget);
       expect(await service.isPhotoModeOn(), isTrue);
 

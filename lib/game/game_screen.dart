@@ -246,12 +246,17 @@ class _GameScreenState extends State<GameScreen> {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final n = _engine.tubes.length;
-          final rows = n <= 6 ? 1 : (n / 7).ceil().clamp(2, 3);
-          final perRow = (n / rows).ceil();
+          // Topları olabildiğince büyük çiz: 1–4 sıra dene, en büyük topu veren dizilimi seç.
           const gap = 12.0;
-          final byWidth = (c.maxWidth - 32) / perRow - gap - 12;
-          final byHeight = (c.maxHeight - 32) / rows / (_engine.capacity + 1.6);
-          final ball = math.min(byWidth, byHeight).clamp(18.0, 56.0);
+          var ball = 0.0;
+          for (var rows = 1; rows <= math.min(4, n); rows++) {
+            final perRow = (n / rows).ceil();
+            final byWidth = (c.maxWidth - 32) / perRow - gap - 12;
+            final byHeight =
+                (c.maxHeight - 32) / rows / (_engine.capacity + 2.2);
+            ball = math.max(ball, math.min(byWidth, byHeight));
+          }
+          ball = ball.clamp(18.0, 72.0);
           _ballSize = ball;
           final board = Center(
             child: SingleChildScrollView(

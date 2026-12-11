@@ -102,12 +102,15 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
     setState(() => _busy = true);
     try {
       final before = _photos;
-      var updated = await widget.photoService.pickPhotos(max: 12);
-      // Yeni seçim geldiyse her fotoğraftan yuvarlak top şablonu çıkart.
-      final changed = updated.length != before.length ||
-          updated.any((p) => !before.contains(p));
-      if (changed && updated.isNotEmpty && mounted) {
-        updated = await _openCrop(updated);
+      if (before.length >= PhotoService.maxPool) {
+        _showSnack('Galeri dolu (${PhotoService.maxPool}). Yer açmak için birkaçını sil.');
+        return;
+      }
+      // Galeriye ekler; eskiler kalır. Yalnız yeni eklenenlerden yuvarlak top şablonu çıkart.
+      var updated = await widget.photoService.addPhotos();
+      final added = updated.where((p) => !before.contains(p)).toList();
+      if (added.isNotEmpty && mounted) {
+        updated = await _openCrop(added);
       }
       var modeOn = _photoModeOn;
       if (updated.isNotEmpty && !modeOn) {
@@ -415,7 +418,9 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Text(
-              'Bir fotoğrafa dokunup topun içindeki yerini değiştirebilirsin.',
+              _photos.length < 12
+                  ? 'Her seviye bu galeriden karışık fotoğraflarla gelir. ${12 - _photos.length} fotoğraf daha eklersen hiçbir top düz renk kalmaz. Fotoğrafa dokunup yerini ayarlayabilirsin.'
+                  : 'Her seviye bu galeriden karışık fotoğraflarla gelir (en çok ${PhotoService.maxPool}). Fotoğrafa dokunup yerini ayarlayabilirsin.',
               style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
@@ -430,7 +435,7 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
                 onPressed: _busy ? null : _pickPhotos,
                 icon: const Icon(Icons.photo_library_outlined),
                 label: Text(
-                  _photos.isEmpty ? 'Fotoğraf seç' : 'Fotoğrafları değiştir',
+                  _photos.isEmpty ? 'Fotoğraf seç' : 'Fotoğraf ekle',
                 ),
               ),
               if (_photos.isNotEmpty)
