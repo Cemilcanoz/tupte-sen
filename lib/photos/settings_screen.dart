@@ -10,6 +10,7 @@ import '../settings/about_tile.dart';
 import '../settings/haptics_switch.dart';
 import '../settings/sound_switch.dart';
 import '../settings/theme_picker.dart';
+import 'photo_crop_screen.dart';
 import 'photo_service.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -100,7 +101,14 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final updated = await widget.photoService.pickPhotos(max: 12);
+      final before = _photos;
+      var updated = await widget.photoService.pickPhotos(max: 12);
+      // Yeni seçim geldiyse her fotoğraftan yuvarlak top şablonu çıkart.
+      final changed = updated.length != before.length ||
+          updated.any((p) => !before.contains(p));
+      if (changed && updated.isNotEmpty && mounted) {
+        updated = await _openCrop(updated);
+      }
       var modeOn = _photoModeOn;
       if (updated.isNotEmpty && !modeOn) {
         await widget.photoService.setPhotoMode(true);
@@ -114,6 +122,31 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
     } catch (_) {
       if (!mounted) return;
       _showSnack('Fotoğraflar seçilemedi.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Kırpma ekranını açar; geri tuşuyla çıkılsa da güncel listeyi döner.
+  Future<List<String>> _openCrop(List<String> paths) async {
+    final result = await Navigator.of(context).push<List<String>>(
+      MaterialPageRoute(
+        builder: (_) => PhotoCropScreen(
+          paths: paths,
+          photoService: widget.photoService,
+        ),
+      ),
+    );
+    return result ?? await widget.photoService.savedPhotos();
+  }
+
+  /// Seçili bir fotoğrafın top içindeki yerini yeniden ayarla.
+  Future<void> _recrop(String path) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final updated = await _openCrop([path]);
+      if (mounted) setState(() => _photos = updated);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -312,7 +345,12 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Container(
+                      Semantics(
+                        button: true,
+                        label: '${index + 1}. fotoğrafın yerini ayarla',
+                        child: GestureDetector(
+                        onTap: _busy ? null : () => _recrop(path),
+                        child: Container(
                         width: 56,
                         height: 56,
                         padding: const EdgeInsets.all(2.5),
@@ -331,6 +369,8 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
                             errorBuilder: (_, __, ___) => const ColorSkin()
                                 .buildBall(index, 51),
                           ),
+                        ),
+                      ),
                         ),
                       ),
                       Positioned(
@@ -369,6 +409,14 @@ class _PhotoModeSectionState extends State<_PhotoModeSection> {
                   ),
                 );
               },
+            ),
+          ),
+        if (_photos.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(
+              'Bir fotoğrafa dokunup topun içindeki yerini değiştirebilirsin.',
+              style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
         Padding(

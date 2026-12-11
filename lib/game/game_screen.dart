@@ -4,13 +4,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../core/app_theme.dart';
 import '../core/ball_skin.dart';
 import '../core/game_engine.dart';
 import '../core/haptics.dart';
 import '../core/models.dart';
 import '../core/sounds.dart';
 import 'ball_flight.dart';
+import 'glass_tube.dart';
 import 'hint.dart';
 import 'score.dart';
 import 'stuck_banner.dart';
@@ -210,8 +210,15 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _board(BuildContext context) {
-    return Scaffold(
+    final look = TubeLook.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: look.background),
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: look.ink,
         title: Text('Seviye ${widget.level.number}'),
         actions: [
           HintButton(
@@ -287,6 +294,7 @@ class _GameScreenState extends State<GameScreen> {
           );
         }),
       ),
+    ),
     );
   }
 }
@@ -349,15 +357,10 @@ class _Tube extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     const pad = 6.0;
     final lift = ballSize + 4;
-    final border = complete
-        ? scheme.primary
-        : selected
-            ? scheme.tertiary
-            : AppTheme.tubeStroke(context);
+    final look = TubeLook.of(context);
     final bottomRadius = Radius.circular(ballSize / 2 + pad);
 
     return Semantics(
@@ -382,18 +385,23 @@ class _Tube extends StatelessWidget {
                 // Seçilince en üst top tüpün üstüne kalkar.
                 SizedBox(height: lift),
                 ExcludeSemantics(
-                  child: Container(
+                  child: CustomPaint(
+                    // Cam tüp (glass_tube.dart): arka cam topların arkasında, yansımalar önünde.
+                    painter: GlassTubeBackPainter(look),
+                    foregroundPainter: GlassTubeFrontPainter(
+                      look: look,
+                      selected: selected,
+                      complete: complete,
+                    ),
+                    child: Container(
                     width: ballSize + pad * 2,
                     height: capacity * (ballSize + 4) + pad * 2,
                     padding: const EdgeInsets.all(pad),
+                    // Şeffaf kenar: top konumları _FlightInfo hesabıyla aynı kalsın (2/3 px).
                     decoration: BoxDecoration(
-                      color: AppTheme.tubeFill(context),
                       border: Border.all(
-                          color: border, width: selected || complete ? 3 : 2),
-                      borderRadius: BorderRadius.vertical(
-                        top: const Radius.circular(4),
-                        bottom: bottomRadius,
-                      ),
+                          color: Colors.transparent,
+                          width: selected || complete ? 3 : 2),
                     ),
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -420,6 +428,7 @@ class _Tube extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
                   ),
                 ),
               ],

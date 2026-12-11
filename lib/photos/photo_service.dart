@@ -107,6 +107,33 @@ class PhotoService {
     return files.map((f) => f.path).toList();
   }
 
+  /// Kırpılmış (yuvarlak şablon için kare) PNG'yi eski fotoğrafın yerine koyar, yeni yolu döner.
+  /// Dosya adı sırası korunur (p_<zaman>_<sıra>_c<ms>.png) ki top renk eşlemesi değişmesin;
+  /// yeni ad, görüntü önbelleğinin eski fotoğrafı göstermesini de önler.
+  Future<String> replaceWithCropped(String filePath, List<int> pngBytes) async {
+    final dir = await _photosDir();
+    final old = File(filePath);
+    if (old.parent.absolute.path != dir.absolute.path) return filePath;
+    final name = _fileName(filePath);
+    final dot = name.lastIndexOf('.');
+    var stem = dot > 0 ? name.substring(0, dot) : name;
+    final c = stem.indexOf('_c');
+    if (c > 0) stem = stem.substring(0, c);
+    var stamp = DateTime.now().millisecondsSinceEpoch;
+    var dest = File('${dir.path}${Platform.pathSeparator}${stem}_c$stamp.png');
+    while (await dest.exists()) {
+      stamp++;
+      dest = File('${dir.path}${Platform.pathSeparator}${stem}_c$stamp.png');
+    }
+    await dest.writeAsBytes(pngBytes, flush: true);
+    try {
+      if (await old.exists()) await old.delete();
+    } catch (_) {
+      // Eski dosya silinemezse ikisi de listede kalır; bir sonraki seçimde temizlenir.
+    }
+    return dest.path;
+  }
+
   Future<void> removePhoto(String filePath) async {
     final dir = await _photosDir();
     final target = File(filePath);
