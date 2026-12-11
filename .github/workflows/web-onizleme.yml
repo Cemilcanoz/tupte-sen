@@ -1,0 +1,28 @@
+# GEÇİCİ: Cemil'in bilgisayarında emülatörsüz önizleme için web derlemesi.
+# Yalnız onizleme/web dalında çalışır; main'e birleştirilmeyecek. Foto modu, ses ve titreşim web'de tam çalışmayabilir.
+name: Web onizleme
+
+on:
+  push:
+    branches: [onizleme/web]
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+      - run: flutter create --platforms web --project-name tupte_sen .
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tupte-sen-web
+          path: build/web
+          retention-days: 3
